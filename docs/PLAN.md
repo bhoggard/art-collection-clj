@@ -23,7 +23,8 @@ Archive profile:
 | Artworks in the export | 906 |
 | Marked public | 367 |
 | Artists with public works | 251 (190 have one work) |
-| Images of public works | 375, no TIFFs |
+| Images of public works | 375: 354 JPEG, 15 TIFF, 5 PNG, 1 GIF, about 414 MB |
+| Longest side of images | half are 600 px or less; 57 are 1920 px or more |
 | Public works with no image | 17 |
 | Public works with no date | 75 |
 | Public works with no category | 6 |
@@ -156,13 +157,17 @@ unresolved, and a missing column stops the build.
 
 ### 2. Two real pages, online
 
-- [ ] Artwork page and artist page, unstyled apart from basic layout.
-- [ ] Textile links and italics, and HTML `<a>` tags, converted. Only `http` and `https` links allowed.
-- [ ] `bb check` fails if `public/` contains any email, phone number or street
+- [x] Artwork page and artist page, unstyled apart from basic layout.
+- [x] Textile links and italics, and HTML `<a>` tags, converted. Only `http` and `https` links allowed.
+- [x] `bb check` fails if `public/` contains any email, phone number or street
       address from the contacts file, a page for a non-public work, or a broken
       internal link.
-- [ ] `bb deploy` runs test, build and check, then `wrangler deploy` to a
+- [x] `bb deploy` runs test, build and check, then `wrangler deploy` to a
       `workers.dev` address marked `noindex`.
+- [x] First deploy, to https://hoggard-wagner-collection.bhoggard.workers.dev/
+
+Pages have no images yet: the export links to full-size originals, which must
+not be published.
 
 **Done when** every public work and artist has a page at a temporary address.
 This proves the whole pipeline before any design work.
@@ -173,13 +178,17 @@ This proves the whole pipeline before any design work.
       those already there. This also gives you a local copy independent of
       Artwork Archive.
 - [ ] Resize to about 480, 960 and 1920 px wide WebP without enlarging, and
-      convert TIFFs. Fail on a bad download rather than publishing a gap.
+      convert the other formats. Most images are too small for the larger sizes.
+      Fail on a bad download rather than publishing a gap.
 - [ ] Use `srcset`, and set width and height so pages don't jump.
-- [ ] Name output files by a hash of the source URL, so a replaced image gets a
-      new name.
+- [ ] Name files by the image ID inside the token in each link, since the rest
+      of the link may change between exports.
+- [ ] Remove metadata. 121 originals have camera details; none has a location
+      today, but a future one could.
+- [ ] Handle two CMYK images and images with transparency.
 
 **Done when** a second run downloads nothing and no page links to
-`assets.artworkarchive.com`.
+`artworkarchive.com`.
 
 ### 4. Browse and search
 

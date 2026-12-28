@@ -2,8 +2,11 @@
   (:require [clojure.test :as t]))
 
 (def test-namespaces
-  '[collection.ingest-test
-    collection.report-test])
+  '[collection.check-test
+    collection.ingest-test
+    collection.pages-test
+    collection.report-test
+    collection.textile-test])
 
 (defn run []
   (apply require test-namespaces)

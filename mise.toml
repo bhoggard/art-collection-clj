@@ -1,2 +1,4 @@
 [tools]
 babashka = "1.13.232"
+node = "24"
+"npm:wrangler" = "4.177.0"

@@ -179,7 +179,7 @@
   (or (not-empty (System/getenv "ART_DATA_DIR"))
       (str (fs/path (fs/home) "art-collection-data"))))
 
-(defn- read-rows [dir filename]
+(defn read-rows [dir filename]
   (let [file (fs/file dir filename)]
     (when-not (fs/exists? file)
       (throw (ex-info (str "Can't find " file ". Set ART_DATA_DIR to the folder"
