@@ -7,6 +7,12 @@ body {
 }
 header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
 figure { margin: 1.5rem 0; }
-img { max-width: 100%; max-height: 80vh; }
+/* Shrink to fit the page and the screen's height, but never enlarge. --w and --h
+   are the image's size in pixels, set on each image. */
+img {
+  display: block;
+  width: min(100%, var(--w) * 1px, 80vh * var(--w) / var(--h));
+  height: auto;
+}
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
 dd { margin: 0; }

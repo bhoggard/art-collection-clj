@@ -2,7 +2,8 @@
   (:require [clojure.string :as str]
             [clojure.test :refer [deftest is testing]]
             [collection.check :as check]
-            [collection.fixtures :as f]))
+            [collection.fixtures :as f]
+            [collection.images-test :as images-test]))
 
 (def pieces
   (f/pieces {} {"Piece Id" "2" "Public" ""
@@ -55,6 +56,20 @@
   (is (caught? #"unsafe link" "<a href=\"javascript:alert(1)\">x</a>"))
   (testing "queries and fragments are ignored"
     (is (not (caught? #"broken" "<a href=\"/works/1/?a=b#c\">x</a>")))))
+
+(deftest image-files
+  (let [url #(images-test/token-url %)
+        pieces (f/pieces {"Primary Image Url" (url 7)}
+                         {"Piece Id" "2" "Public" "" "Primary Image Url" (url 8)})
+        problems #(check/problems (merge good %) pieces contacts)]
+    (is (empty? (problems {"images/7-480.webp" ""})))
+    (is (some #(re-find #"images/8-480.webp.*public" %)
+              (problems {"images/8-480.webp" ""})))
+    (is (some #(re-find #"images/x.webp" %) (problems {"images/x.webp" ""})))))
+
+(deftest srcset-links
+  (is (caught? #"broken link /images/9.webp"
+               "<img src=\"/site.css\" srcset=\"/site.css 1w, /images/9.webp 2w\">")))
 
 (deftest unconverted-markup
   (is (caught? #"unconverted" "&lt;a href=&quot;http://example.com&quot;&gt;"))

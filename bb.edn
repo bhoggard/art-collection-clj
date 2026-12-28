@@ -11,6 +11,10 @@
           :requires ([collection.report :as report])
           :task (report/run)}
 
+  images {:doc "Download new images and make resized copies"
+          :requires ([collection.images :as images])
+          :task (images/run)}
+
   build {:doc "Write the site to public/"
          :requires ([collection.build :as build])
          :task (build/run site-dir)}
@@ -23,8 +27,9 @@
          :depends [build]
          :task (shell "wrangler dev")}
 
-  deploy {:doc "Test, build, check, then publish to Cloudflare"
+  deploy {:doc "Test, update images, build, check, then publish to Cloudflare"
           :task (do (run 'test)
+                    (run 'images)
                     (run 'build)
                     (run 'check)
                     (shell "wrangler deploy"))}}}

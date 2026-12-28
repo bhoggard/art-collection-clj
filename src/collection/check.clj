@@ -3,6 +3,7 @@
   instead of trusting the parser, so a mistake there still gets caught."
   (:require [babashka.fs :as fs]
             [clojure.string :as str]
+            [collection.images :as images]
             [collection.ingest :as ingest]))
 
 (def required-private ["Email" "Phone" "Address1"])
@@ -59,7 +60,11 @@
        label))))
 
 (defn- link-problems [files html]
-  (for [[_ url] (re-seq #"(?:href|src)=\"([^\"]*)\"" html)
+  (for [url (concat
+             (map second (re-seq #"(?:href|src)=\"([^\"]*)\"" html))
+             (for [[_ srcset] (re-seq #"srcset=\"([^\"]*)\"" html)
+                   candidate (str/split srcset #",\s*")]
+               (first (str/split candidate #"\s+"))))
         :let [path (str/replace url #"[?#].*" "")
               file (cond-> (subs path (min 1 (count path)))
                      (str/ends-with? path "/") (str "index.html"))]
@@ -69,6 +74,22 @@
                         (not (contains? files file)) (str "broken link " path))]
         :when problem]
     problem))
+
+(defn- image-file-problems
+  "Image files that don't belong to a public work."
+  [files public-pieces]
+  (let [image-id #(try (images/image-id %) (catch Exception _ nil))
+        public-ids (into #{} (for [piece public-pieces
+                                   [url-column] ingest/image-columns
+                                   :let [url (ingest/clean (piece url-column))
+                                         id (some-> url image-id)]
+                                   :when id]
+                               (str id)))]
+    (for [path (sort (keys files))
+          :when (str/starts-with? path "images/")
+          :let [[_ id] (re-matches #"images/(\d+)-\d+\.webp" path)]
+          :when (not (public-ids id))]
+      (str path " isn't an image of a public work"))))
 
 (defn problems
   "Descriptions of everything wrong with the site. `files` maps paths to text."
@@ -94,6 +115,7 @@
        (when (empty? public-ids) ["the export has no public works"])
        (for [id (sort (remove public-ids page-ids))] (str "work " id " isn't public"))
        (for [id (sort (remove page-ids public-ids))] (str "work " id " has no page"))
+       (image-file-problems files (filter public? pieces))
        (for [[path html] (sort files)
              :when (str/ends-with? path ".html")
              :let [text (unescape html)]
@@ -114,11 +136,18 @@
                  :let [path (str/join "/" (fs/components (fs/relativize dir file)))]]
              [path (if (str/ends-with? path ".html") (slurp (fs/file file)) "")])))
 
+(defn- metadata-problems [dir]
+  (for [file (fs/glob dir "images/*.webp")
+        :when (images/metadata? (fs/read-all-bytes file))]
+    (str "images/" (fs/file-name file) " contains metadata")))
+
 (defn run [dir]
   (let [files (read-site dir)
-        found (problems files
-                        (ingest/read-rows (ingest/data-dir) ingest/pieces-file)
-                        (ingest/read-rows (ingest/data-dir) ingest/contacts-file))]
+        found (concat
+               (problems files
+                         (ingest/read-rows (ingest/data-dir) ingest/pieces-file)
+                         (ingest/read-rows (ingest/data-dir) ingest/contacts-file))
+               (metadata-problems dir))]
     (if (seq found)
       (do (run! println found)
           (println (count found) "problems. Don't deploy this build.")

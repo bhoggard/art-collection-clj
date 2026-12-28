@@ -136,6 +136,7 @@ unique. The build fails if two ever produce the same slug.
       check.clj             privacy and link checks on public/
     resources/              site.css, works.js, home.js
     test/                   clojure.test, invented fixture data only
+    cache/                  downloaded and resized images, git-ignored
     public/                 build output, git-ignored
 
 ## Phases
@@ -174,18 +175,18 @@ This proves the whole pipeline before any design work.
 
 ### 3. Images
 
-- [ ] Download originals of public images into `$ART_DATA_DIR/images/`, skipping
+- [x] Download originals of public images into `cache/original/`, skipping
       those already there. This also gives you a local copy independent of
       Artwork Archive.
-- [ ] Resize to about 480, 960 and 1920 px wide WebP without enlarging, and
+- [x] Resize to about 480, 960 and 1920 px (longest side) WebP without enlarging, and
       convert the other formats. Most images are too small for the larger sizes.
       Fail on a bad download rather than publishing a gap.
-- [ ] Use `srcset`, and set width and height so pages don't jump.
-- [ ] Name files by the image ID inside the token in each link, since the rest
+- [x] Use `srcset`, and set width and height so pages don't jump.
+- [x] Name files by the image ID inside the token in each link, since the rest
       of the link may change between exports.
-- [ ] Remove metadata. 121 originals have camera details; none has a location
+- [x] Remove metadata. 121 originals have camera details; none has a location
       today, but a future one could.
-- [ ] Handle two CMYK images and images with transparency.
+- [x] Handle two CMYK images and images with transparency.
 
 **Done when** a second run downloads nothing and no page links to
 `artworkarchive.com`.

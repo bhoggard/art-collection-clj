@@ -3,6 +3,7 @@
 
 (def test-namespaces
   '[collection.check-test
+    collection.images-test
     collection.ingest-test
     collection.pages-test
     collection.report-test

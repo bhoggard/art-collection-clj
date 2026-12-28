@@ -15,6 +15,7 @@ pom.xml.asc
 
 # Build output and local tools
 /public/
+/cache/
 .wrangler/
 .clj-kondo/.cache/
 .lsp/

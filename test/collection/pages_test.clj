@@ -37,6 +37,25 @@
     (testing "links to original images aren't published"
       (is (not (str/includes? page "1.jpg"))))))
 
+(deftest work-images
+  (let [work {:id 1 :title "Blue Study" :artist-ids [10]
+              :images [{:caption nil
+                        :sizes [{:file "7-480.webp" :width 480 :height 320}
+                                {:file "7-600.webp" :width 600 :height 400}]}
+                       {:caption "Back"
+                        :sizes [{:file "8-175.webp" :width 175 :height 125}]}]}
+        page (get (pages/site {:works [work]
+                               :artists [{:id 10 :name "Ada Example"}]})
+                  "works/1/index.html")]
+    (doseq [s ["src=\"/images/7-600.webp\""
+               "srcset=\"/images/7-480.webp 480w, /images/7-600.webp 600w\""
+               "width=\"600\"" "height=\"400\""
+               "alt=\"Blue Study by Ada Example\""
+               "alt=\"Back\"" "<figcaption>Back</figcaption>"]]
+      (is (str/includes? page s) s))
+    (testing "only images after the first are lazy"
+      (is (= 1 (count (re-seq #"loading=\"lazy\"" page)))))))
+
 (deftest sparse-work-page
   (let [page (get (site [{}] [{}]) "works/1/index.html")]
     (is (not (str/includes? page "<img")))

@@ -1,15 +1,21 @@
 (ns collection.build
   "Writes the site to a folder, replacing whatever was there."
   (:require [babashka.fs :as fs]
+            [collection.images :as images]
             [collection.ingest :as ingest]
             [collection.pages :as pages]))
 
 (def headers
   ;; Remove X-Robots-Tag at launch, so search engines can list the site.
-  "/*\n  X-Robots-Tag: noindex\n  X-Content-Type-Options: nosniff\n")
+  (str "/*\n  X-Robots-Tag: noindex\n  X-Content-Type-Options: nosniff\n\n"
+       "/images/*\n  Cache-Control: public, max-age=604800\n"))
 
 (defn run [dir]
-  (let [collection (ingest/load-collection)
+  (let [collection (images/attach (ingest/load-collection) (images/load-index))
+        image-files (for [work (:works collection)
+                          image (:images work)
+                          size (:sizes image)]
+                      (:file size))
         files (assoc (pages/site collection)
                      "site.css" (slurp "resources/site.css")
                      "_headers" headers)]
@@ -18,4 +24,7 @@
             :let [file (fs/file dir path)]]
       (fs/create-dirs (fs/parent file))
       (spit file text))
-    (println "Wrote" (count files) "files to" dir)))
+    (fs/create-dirs (fs/path dir "images"))
+    (doseq [file image-files]
+      (fs/copy (fs/path images/web-dir file) (fs/path dir "images" file)))
+    (println "Wrote" (count files) "pages and" (count image-files) "images to" dir)))

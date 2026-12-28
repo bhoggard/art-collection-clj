@@ -53,25 +53,45 @@
     (when (seq pairs)
       (into [:dl] (mapcat (fn [[label value]] [[:dt label] [:dd value]])) pairs))))
 
+(defn- image
+  "One image, with sizes for the browser to choose from. The width and height go
+  to the stylesheet too, so the page doesn't jump as images load."
+  [{:keys [sizes caption]} description first?]
+  (let [url #(str "/images/" (:file %))
+        {:keys [width height] :as largest} (peek sizes)]
+    [:figure
+     [:img (cond-> {:src (url largest)
+                    :srcset (str/join ", " (map #(str (url %) " " (:width %) "w") sizes))
+                    :sizes (str "min(" width "px, 100vw - 2rem, 58rem)")
+                    :width width
+                    :height height
+                    :style (str "--w:" width ";--h:" height)
+                    :alt (or caption description)}
+             (not first?) (assoc :loading "lazy"))]
+     (when caption [:figcaption caption])]))
+
 (defn- work-page [{:keys [title medium dimensions year edition signed? category
-                          description provenance]}
+                          description provenance images]}
                   artists]
-  (layout
-   (str title " by " (str/join ", " (map :name artists)))
-   [:h1 title]
-   [:p (artist-links artists)]
-   ;; TODO phase 3: show resized images. The URLs in :images lead to the
-   ;; full-size originals, so they must never be published.
-   (facts "Year" year
-          "Medium" medium
-          "Dimensions" dimensions
-          "Category" category
-          "Edition" edition
-          "Signed" (when signed? "Yes"))
-   (when description
-     [:section [:h2 "About this work"] [:div (textile/->hiccup description)]])
-   (when provenance
-     [:section [:h2 "Provenance"] [:div (textile/->hiccup provenance)]])))
+  (let [by (str title " by " (str/join ", " (map :name artists)))]
+    (layout
+     by
+     [:h1 title]
+     [:p (artist-links artists)]
+     ;; Images without :sizes still point at the original, so never show those.
+     (map #(image %1 by %2)
+          (filter :sizes images)
+          (cons true (repeat false)))
+     (facts "Year" year
+            "Medium" medium
+            "Dimensions" dimensions
+            "Category" category
+            "Edition" edition
+            "Signed" (when signed? "Yes"))
+     (when description
+       [:section [:h2 "About this work"] [:div (textile/->hiccup description)]])
+     (when provenance
+       [:section [:h2 "Provenance"] [:div (textile/->hiccup provenance)]]))))
 
 (defn- artist-page [{:keys [name nationality website bio] :as artist} works]
   (layout
