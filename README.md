@@ -1,2 +1,3 @@
-# art-collection-clj
-Art collection website based on Artwork Archive data
+# Art Collection
+
+Art collection static website using Clojure based on [Artwork Archive](https://www.artworkarchive.com/) data
