@@ -1,0 +1,9 @@
+{:min-bb-version "1.3.0"
+ :paths ["src" "test"]
+ :tasks
+ {test {:doc "Run the tests"
+        :requires ([collection.test-runner :as runner])
+        :task (runner/run)}
+  report {:doc "Summarise the public works in the Artwork Archive export"
+          :requires ([collection.report :as report])
+          :task (report/run)}}}
