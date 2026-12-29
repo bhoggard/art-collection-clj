@@ -263,6 +263,35 @@
     (is (re-find #"Provenance</h2>.*Acquired 2004" (page 2)))
     (is (not (str/includes? (page 3) "Acquired")))))
 
+(deftest sharing
+  (let [pages (browse-site [{:title "Blue <Study>" :medium "etching" :year 1998
+                             :images [{:sizes (conj sizes {:file "7-1920.webp" :width 1920 :height 1280})}]}
+                            {:title "No picture"}])
+        work (get pages "works/1/index.html")
+        base "https://www.hoggardwagner.org"
+        property (fn [page name]
+                   (second (re-find (re-pattern (str "<meta (?:content=\"([^\"]*)\" property=\"" name "\")")) page)))]
+    (is (= "Blue &lt;Study&gt; by Ada Example" (property work "og:title")))
+    (is (= "etching, 1998. Hoggard Wagner Collection." (property work "og:description")))
+    (is (= (str base "/works/1/") (property work "og:url")))
+    (is (= (str base "/images/7-900.webp") (property work "og:image"))
+        "big enough to look good, without being the largest file")
+    (is (str/includes? work (str "<link href=\"" base "/works/1/\" rel=\"canonical\">")))
+    (testing "pages without an image use the site's card"
+      (doseq [path ["works/2/index.html" "index.html" "about/index.html"]]
+        (is (= (str base "/share.png") (property (get pages path) "og:image")) path)))
+    (testing "an artist is shown by a work"
+      (is (= (str base "/images/7-900.webp")
+             (property (get pages "artists/ada-example/index.html") "og:image"))))))
+
+(deftest sitemap
+  (let [pages (browse-site [{}])
+        xml (pages/sitemap pages)]
+    (doseq [path ["/" "/works/" "/works/1/" "/artists/ada-example/" "/about/"]]
+      (is (str/includes? xml (str "<loc>https://www.hoggardwagner.org" path "</loc>")) path))
+    (is (not (str/includes? xml "404")))
+    (is (= (dec (count pages)) (count (re-seq #"<url>" xml))))))
+
 (deftest artist-years
   (is (= "1970–2020" (pages/years {:birth-year 1970 :death-year 2020})))
   (is (= "died 2020" (pages/years {:death-year 2020})))

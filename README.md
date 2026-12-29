@@ -63,4 +63,11 @@ Only the number matters in the list of works. It is the Artwork Archive piece
 ID, which is also in the address of the work's page. Those pages link back to
 the exhibition by themselves. Link to a new exhibition from `content/about.md`.
 
+## Links from the old site
+
+`content/old-site.edn` matches page numbers on the old hoggardwagner.org to works
+and artists here, and `bb build` turns it into redirects. If an artist's name
+changes in Artwork Archive, change it there too, or their old links will go to
+the full list of artists.
+
 See [docs/PLAN.md](docs/PLAN.md) for the plan.

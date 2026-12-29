@@ -1,0 +1,727 @@
+;; Where pages of the old hoggardwagner.org (to 2026) went, by the number in their
+;; address. This won't need changing. Works or artists no longer on the site fall
+;; back to the full lists.
+{:works ; /Detail/objects/{number} -> Artwork Archive piece ID
+ {1 4970179
+  2 4969663
+  3 4969668
+  4 4969755
+  5 4969434
+  1024 4969810
+  1027 4969532
+  1034 4970198
+  1037 4969460
+  1041 4969625
+  1051 4970158
+  1052 4970008
+  1055 4969360
+  1059 4969622
+  1065 4969708
+  1073 4969658
+  1074 4970048
+  1077 4970139
+  1091 4969490
+  1092 4970234
+  1093 4969612
+  1096 4969933
+  1097 4969968
+  1098 4969502
+  1100 4969361
+  1105 4969531
+  1106 4970174
+  1107 4969539
+  1108 4969694
+  1109 4970209
+  1110 4969576
+  1112 4970183
+  1114 4970146
+  1118 4969864
+  1120 4969872
+  1123 4970036
+  1125 4970002
+  1126 4969557
+  1131 4969919
+  1132 4969372
+  1133 4969652
+  1135 4969592
+  1143 4969761
+  1146 4969934
+  1147 4969666
+  1148 4969797
+  1152 4970196
+  1157 4969489
+  1161 4970213
+  1162 4969389
+  1164 4970125
+  1167 4970239
+  1174 4969681
+  1176 4969371
+  1190 4970076
+  1191 4970160
+  1192 4969487
+  1193 4969454
+  1200 4969756
+  1201 4969529
+  1203 4969423
+  1206 4969794
+  1208 4970244
+  1210 4969850
+  1216 4970037
+  1218 4970038
+  1221 4969954
+  1224 4969589
+  1225 4970211
+  1227 4969817
+  1229 4969758
+  1231 4969981
+  1233 4969793
+  1234 4970208
+  1235 4969866
+  1236 4969493
+  1237 4970051
+  1241 4969932
+  1242 4969549
+  1244 4969913
+  1246 4970258
+  1248 4969614
+  1249 4969827
+  1250 4969833
+  1251 4969956
+  1252 4969812
+  1253 4969935
+  1258 4970040
+  1260 4969373
+  1263 4969530
+  1266 4969979
+  1267 4970227
+  1268 4969382
+  1271 4969723
+  1272 4969575
+  1273 4969438
+  1274 4969930
+  1275 4969455
+  1277 4970061
+  1279 4969459
+  1280 4969626
+  1281 4970078
+  1282 4969427
+  1285 4969573
+  1287 4969770
+  1289 4969828
+  1292 4969774
+  1293 4969716
+  1297 4969806
+  1298 4969617
+  1300 4969792
+  1303 4969900
+  1323 4970203
+  1329 4969672
+  1331 4969786
+  1332 4969780
+  1333 4969506
+  1334 4970031
+  1335 4969519
+  1336 4969990
+  1337 4970119
+  1338 4969709
+  1339 4969639
+  1340 4969988
+  1341 4969967
+  1342 4969851
+  1343 4969884
+  1345 4969685
+  1346 4969635
+  1347 4969397
+  1348 4969796
+  1349 4970113
+  1350 4970225
+  1351 4969894
+  1353 4969380
+  1373 4969704
+  1396 4969994
+  1403 4970047
+  1405 4969721
+  1406 4969741
+  1413 4969662
+  1416 4970117
+  1417 4970082
+  1418 4969852
+  1421 4970108
+  1424 4969636
+  1439 4970026
+  1440 4969964
+  1441 4969533
+  1443 4969722
+  1454 4970115
+  1480 4970101
+  1481 4970163
+  1486 4969940
+  1488 4969836
+  1497 4970045
+  1499 4969842
+  1510 4969849
+  1511 4970069
+  1521 4970107
+  1534 4970246
+  1536 4969359
+  1537 4970106
+  1538 4969966
+  1543 4969808
+  1550 4969823
+  1551 4970021
+  1558 4969610
+  1559 4970049
+  1560 4970151
+  1562 4969882
+  1563 4969363
+  1564 4969546
+  1565 4969841
+  1566 4970259
+  1568 4969958
+  1569 4970029
+  1570 4969566
+  1571 4970257
+  1574 4969897
+  1575 4969497
+  1576 4969518
+  1577 4970060
+  1578 4970223
+  1579 4969772
+  1583 4970046
+  1584 4969456
+  1586 4970219
+  1587 4969451
+  1595 4969353
+  1608 4969843
+  1622 4969378
+  1627 4969997
+  1631 4970165
+  1634 4969376
+  1635 4969929
+  1636 4969778
+  1638 4970189
+  1640 4969888
+  1643 4969649
+  1645 4969893
+  1646 4969547
+  1648 4969425
+  1653 4969980
+  1654 4969863
+  1656 4969401
+  1657 4969874
+  1658 4969801
+  1659 4970122
+  1660 4970166
+  1661 4970087
+  1674 4969987
+  1675 4969789
+  1680 4969683
+  1681 4969974
+  1682 4970220
+  1683 4969572
+  1686 4969908
+  1688 4969870
+  1689 4969682
+  1690 4969698
+  1691 4970260
+  1702 4969816
+  1703 4969769
+  1704 4969753
+  1707 4970090
+  1708 4969563
+  1710 4969377
+  1711 4969379
+  1713 4969450
+  1727 4970127
+  1730 4969727
+  1740 4969525
+  1749 4969574
+  1751 4969739
+  1753 4970230
+  1755 4969784
+  1756 4970024
+  1757 4970092
+  1760 4969877
+  1765 4969541
+  1766 4970084
+  1768 4969706
+  1780 4970137
+  1781 4969878
+  1782 4969496
+  1783 4969881
+  1785 4970083
+  1786 4969358
+  1787 4969659
+  1789 4970102
+  1790 4969586
+  1791 4969561
+  1795 4970155
+  1798 4970089
+  1799 4969738
+  1800 4969633
+  1801 4969634
+  1813 4970235
+  1815 4970156
+  1816 4970188
+  1817 4969569
+  1820 4969470
+  1821 4969467
+  1823 4969474
+  1824 4969725
+  1825 4969952
+  1839 4969941
+  1840 4970157
+  1841 4970050
+  1842 4969702
+  1843 4969766
+  1844 4969387
+  1845 4969513
+  1846 4970039
+  1847 4969399
+  1848 4970017
+  1849 4969771
+  1850 4970081
+  1851 4970058
+  1852 4969542
+  1853 4970093
+  1854 4970111
+  1855 4969890
+  1856 4970042
+  1857 4970178
+  1858 4969984
+  1859 4969660
+  1860 4969480
+  1861 4969712
+  1862 4969562
+  1863 4969679
+  1864 4970019
+  1865 4969953
+  1866 4970199
+  1867 4970003
+  1868 4969421
+  1869 4969782
+  1870 4969955
+  1871 4969409
+  1872 4970253
+  1873 4969937
+  1874 4969630
+  1876 4969393
+  1877 4969463
+  1878 4969999
+  1879 4969457
+  1880 4969670
+  1881 4969923
+  1882 4969608
+  1883 4969896
+  1884 4969559
+  1885 4969814
+  1886 4969613
+  1887 4970152
+  1888 4969503
+  1889 4969461
+  1890 4969601
+  1891 4969448
+  1892 4969820
+  1893 4970149
+  1894 4969478
+  1895 4969512
+  1896 4970240
+  1897 4969439
+  1899 4969931
+  1900 4969356
+  1901 4969902
+  1902 4969632
+  1903 4969963
+  1904 4969492
+  1905 4970167
+  1906 4970004
+  1907 4969927
+  1908 4969743
+  1909 4969690
+  1910 4969543}
+
+ :works-by ; /Detail/objects/{number} for works not shown here -> their artist
+ {1029 "Charles Goldman"
+  1030 "Charles Goldman"
+  1031 "Charles Goldman"
+  1032 "Charles Goldman"
+  1033 "Charles Goldman"
+  1035 "Charles Goldman"
+  1038 "James Wagner"
+  1039 "James Wagner"
+  1040 "James Wagner"
+  1042 "James Wagner"
+  1043 "James Wagner"
+  1044 "James Wagner"
+  1045 "James Wagner"
+  1046 "James Wagner"
+  1047 "James Wagner"
+  1048 "James Wagner"
+  1049 "James Wagner"
+  1050 "James Wagner"
+  1054 "Bruce Cratsley"
+  1060 "Emily Noelle Lambert"
+  1062 "Susan Jennings"
+  1066 "Clarina Bezzola"
+  1067 "Clarina Bezzola"
+  1069 "Joe Ovelman"
+  1070 "Joe Ovelman"
+  1071 "Joe Ovelman"
+  1072 "Joe Ovelman"
+  1075 "Joe Ovelman"
+  1076 "Joe Ovelman"
+  1078 "Joe Ovelman"
+  1099 "Cliff Baldwin"
+  1101 "Cliff Baldwin"
+  1102 "Michael Cambre"
+  1103 "Michael Cambre"
+  1113 "Eric Doeringer"
+  1115 "Eric Doeringer"
+  1116 "Eric Doeringer"
+  1117 "Eric Doeringer"
+  1124 "Cary S. Leibowitz"
+  1127 "Peter Corrie"
+  1128 "Peter Corrie"
+  1129 "Peter Corrie"
+  1136 "Daniel Rushton"
+  1137 "Daniel Rushton"
+  1138 "Daniel Rushton"
+  1153 "Peter Campus"
+  1159 "Don Voisine"
+  1160 "Lyle Ashton Harris"
+  1165 "unknown"
+  1166 "unknown"
+  1168 "unknown"
+  1169 "unknown"
+  1170 "unknown"
+  1172 "unknown"
+  1173 "unknown"
+  1185 "unknown"
+  1186 "unknown"
+  1194 "Marco Breuer"
+  1195 "Marco Breuer"
+  1196 "Marco Breuer"
+  1214 "Hiroshi Sunairi"
+  1215 "Hiroshi Sunairi"
+  1217 "Hiroshi Sunairi"
+  1226 "Dan Golden"
+  1228 "Dan Golden"
+  1232 "Meredith Allen"
+  1238 "Alejandro Diaz"
+  1239 "Alejandro Diaz"
+  1240 "Alejandro Diaz"
+  1247 "Mike Asente"
+  1254 "Ru Marshall"
+  1259 "Andrew Jeffrey Wright"
+  1264 "Michael Meads"
+  1306 "Cory Arcangel"
+  1324 "Bill Bytsura"
+  1325 "Bill Bytsura"
+  1326 "Bill Bytsura"
+  1327 "Bill Bytsura"
+  1354 "Larissa Bates"
+  1356 "Michael Behle"
+  1361 "unknown"
+  1362 "unknown"
+  1369 "Jonathan S. Berger"
+  1371 "unknown"
+  1372 "Bill Burns"
+  1383 "Michael Cambre"
+  1388 "Peter Corrie"
+  1389 "Peter Corrie"
+  1390 "Peter Corrie"
+  1391 "Peter Corrie"
+  1392 "Peter Corrie"
+  1407 "Jennifer Dalton"
+  1414 "Eric Doeringer"
+  1419 "Eric Doeringer"
+  1420 "Eric Doeringer"
+  1422 "Michael Cambre"
+  1423 "Michael Cambre"
+  1425 "Michael Cambre"
+  1426 "Michael Cambre"
+  1427 "Michael Cambre"
+  1428 "Michael Cambre"
+  1429 "Michael Cambre"
+  1430 "Michael Cambre"
+  1431 "Michael Cambre"
+  1432 "Michael Cambre"
+  1442 "Christian Holstad"
+  1449 "Stacey Greene"
+  1452 "David Humphrey"
+  1457 "David Humphrey"
+  1464 "Eve Fowler"
+  1475 "Charles Goldman"
+  1487 "Danny Goodwin"
+  1490 "Jeffrey Hargrave"
+  1496 "Aaron Krach"
+  1503 "J. T. Kirkland"
+  1505 "Aaron Krach"
+  1506 "Aaron Krach"
+  1518 "J. T. Kirkland"
+  1519 "J. T. Kirkland"
+  1522 "Cary S. Leibowitz"
+  1525 "Alyce Santoro"
+  1539 "Cary S. Leibowitz"
+  1554 "Emily Noelle Lambert"
+  1555 "Emily Noelle Lambert"
+  1567 "Frankie Martin"
+  1610 "Joe Ovelman"
+  1611 "Joe Ovelman"
+  1612 "Joe Ovelman"
+  1613 "Joe Ovelman"
+  1614 "Joe Ovelman"
+  1615 "Joe Ovelman"
+  1616 "Joe Ovelman"
+  1618 "unknown"
+  1621 "Joe Ovelman"
+  1623 "Joe Ovelman"
+  1624 "Joe Ovelman"
+  1625 "Joe Ovelman"
+  1628 "Joe Ovelman"
+  1629 "Joe Ovelman"
+  1630 "Joe Ovelman"
+  1632 "Joe Ovelman"
+  1641 "Hunter Reynolds"
+  1644 "Hunter Reynolds"
+  1650 "Daniel Rushton"
+  1652 "Jennie Portnof"
+  1665 "Birgit Ramsauer"
+  1698 "Joe Ovelman"
+  1699 "Joe Ovelman"
+  1700 "Joe Ovelman"
+  1701 "Joe Ovelman"
+  1706 "unknown"
+  1715 "Carol Salmanson"
+  1724 "Scott Treleaven"
+  1726 "Hiroshi Sunairi"
+  1767 "unknown"
+  1769 "Jack Pierson"
+  1808 "Tenesh Webber"
+  1809 "Tenesh Webber"
+  1822 "Dale Edwin Wittig"}
+
+ :artists ; /Detail/entities/{number} -> artist
+ {1 "Paul Gabrielli"
+  2 "Jonathan Podwil"
+  4 "Gail Thacker"
+  5 "Sarah Peters"
+  6 "Denise Kupferschmidt"
+  12 "Michael Sarff"
+  16 "Charles Goldman"
+  21 "Jennifer Bolande"
+  23 "James Wagner"
+  25 "Sharon Louden"
+  29 "Bruce Cratsley"
+  38 "Heidi Schlatter"
+  40 "Emily Noelle Lambert"
+  44 "Susan Jennings"
+  48 "Clarina Bezzola"
+  52 "Joe Ovelman"
+  56 "Louise Fishman"
+  68 "Michael Behle"
+  72 "Cliff Baldwin"
+  75 "Michael Cambre"
+  81 "Deborah Mesa-Pelly"
+  83 "Michael J. Dvorkin"
+  85 "Yasser Aggour"
+  87 "Mark Morrisroe"
+  89 "Robert Rauschenberg"
+  91 "Jason Simon"
+  95 "Nancy Spero"
+  97 "Eric Doeringer"
+  103 "Paul P"
+  114 "Peter Corrie"
+  120 "Christopher Brooks"
+  123 "Keith Haring"
+  127 "Daniel Rushton"
+  139 "Jack Pierson"
+  143 "J. T. Kirkland"
+  145 "Esperanza Mayobre"
+  158 "Peter Campus"
+  163 "unknown and James Wagner"
+  169 "Don Voisine"
+  171 "Lyle Ashton Harris"
+  178 "David Reed"
+  181 "unknown"
+  183 "Wolfgang Tillmans"
+  189 "Kim Schifino"
+  222 "Jules de Balincourt"
+  225 "Matthew Callinan"
+  227 "Marco Breuer"
+  235 "Jesse Lambert"
+  237 "Tom Fuhs"
+  242 "Felix Droese"
+  251 "Maria Alós"
+  256 "Humphrey Spender"
+  265 "Fritz Chesnut"
+  273 "Hiroshi Sunairi"
+  276 "Rochelle Feinstein"
+  281 "Jeffrey Hargrave"
+  288 "David Wojnarowicz"
+  290 "Federico Solmi"
+  292 "Dan Golden"
+  296 "Matt Dojny"
+  300 "Joyce Pensato"
+  302 "Meredith Allen"
+  304 "John Blee"
+  306 "Alejandro Diaz"
+  311 "David Humphrey"
+  316 "Rupert Deese"
+  320 "Jaishri Abichandani"
+  322 "Mike Asente"
+  324 "Tracey Baran"
+  326 "Bryan Zimmerman"
+  328 "Teresa Moro"
+  333 "Ru Marshall"
+  343 "Andrew Jeffrey Wright"
+  347 "Jane Kaplowitz"
+  354 "Michael Meads"
+  359 "Type A"
+  362 "Ksenia Galiaeva"
+  370 "Kiki Smith"
+  372 "Janine Gordon"
+  374 "Gregory Botts"
+  376 "Robert Wilson"
+  378 "Christopher Reiger"
+  383 "James Esber"
+  388 "Hunter Reynolds"
+  390 "Gelitin"
+  396 "Michael Williams"
+  406 "Everest Hall"
+  410 "Scott Lifshutz"
+  415 "Michael Mandiberg"
+  418 "Danny Goodwin"
+  419 "Wijnanda Deroo"
+  436 "Kevin Christy"
+  438 "Larissa Bates"
+  443 "Chuck Agro"
+  450 "Jonathan S. Berger"
+  456 "Cory Arcangel"
+  498 "Bill Bytsura"
+  506 "Bill Burns"
+  511 "Mike Estabrook"
+  513 "Sebastian Lemm"
+  515 "Alyce Santoro"
+  517 "Jason Hanasik"
+  518 "Alyssa Duhé"
+  519 "William Powhida"
+  520 "MTAA"
+  521 "Reed Seifer"
+  522 "Stacey Greene"
+  523 "Bruce High Quality Foundation"
+  532 "Elizabeth Bonaventura"
+  533 "Kristen Jensen"
+  534 "Man Bartlett"
+  535 "Matthew Deleget"
+  536 "Nic Rad"
+  537 "Jack Early"
+  538 "Becca Albee"
+  547 "Jennifer Dalton"
+  570 "Rico Gatson"
+  577 "Chad (Mo) Moore"
+  578 "Ryan Sarah Murphy"
+  584 "Christian Holstad"
+  586 "Carl Ferrero"
+  592 "David Byrne"
+  601 "Eve Fowler"
+  610 "Michelle Handelman"
+  612 "Aaron Krach"
+  613 "Joseph T. Keiley"
+  620 "Kim Jones"
+  634 "Allan McCollum"
+  635 "Franco Mondini-Ruiz"
+  640 "Joan Linder"
+  647 "David Scott Morgan"
+  648 "Wister David Lamb III"
+  650 "David Levine"
+  651 "Taiji Matsue"
+  652 "Rebecca Loyche"
+  653 "Taylor McKimens"
+  654 "Frankie Martin"
+  655 "Ted McGrath"
+  656 "Leah Tinari"
+  658 "Bryan Mellilo"
+  661 "Slava Mogutin"
+  662 "Fabian Marcaccio"
+  665 "Lu Cafausu"
+  668 "Carlos Motta"
+  674 "Stas Orlovski"
+  676 "Mike Paré and Mark Swanson"
+  677 "Sebastiaan Bremer"
+  681 "Kammy Roulner"
+  683 "Randy Wray"
+  687 "Birgit Ramsauer"
+  688 "Roberta Fallon and Libby Rosof"
+  689 "Paul Ramirez Jonas"
+  694 "Walter Robinson"
+  696 "Tattfoo Tan"
+  697 "Jennie Portnof"
+  698 "Filip Noterdaeme"
+  709 "Fred Cray"
+  710 "Burt Barr"
+  711 "Dean Sameshima"
+  716 "Koji Shimizu"
+  717 "Tom Sachs"
+  719 "Janice Sloane"
+  721 "Carol Salmanson"
+  724 "Scott Treleaven"
+  727 "Cary Smith"
+  739 "Collier Schorr"
+  742 "Ross Bleckner"
+  745 "Inez van Lamsweerde"
+  753 "Austin Thomas"
+  754 "Wolfgang Staehle"
+  757 "Jan Sokota"
+  758 "Allison Smith"
+  759 "Michelle Vaughan"
+  761 "Leo Viktor Wolfert"
+  765 "Chris Verene"
+  767 "Julie Hair"
+  768 "Shinique Smith"
+  769 "Wai-Jee Ho"
+  771 "Tenesh Webber"
+  775 "Judi Werthein"
+  776 "Nina Zurier"
+  790 "Susan Zimet"
+  791 "Pepe Medina"
+  793 "James Reeder"
+  795 "Amy Feldman"
+  796 "Halsey Hathaway"
+  797 "Christopher Tanner"
+  798 "Tahir Hemphill"
+  799 "Marni Kotak"
+  800 "Elizabeth Riley"
+  801 "Artie Vierkant"
+  802 "Ben Godward"
+  803 "Clement Valla"
+  804 "Margaret Lee"
+  805 "Marisa Olson"
+  806 "Ian Swanson"
+  807 "Robin Graubard"
+  808 "Deborah Kass"
+  810 "Anne Sherwood Pundyk"
+  811 "Kevin Andrew Curran"
+  812 "Rob Swainston"
+  813 "Jesse Bandler Firestone"
+  815 "Stacy Asher"
+  816 "John Powers"
+  817 "Joshua Smith"
+  818 "Xylor Jane"
+  819 "Jennifer Coates"
+  820 "Shanna Waddell"
+  821 "Adam Ames"
+  822 "Polly Shindler"
+  823 "Edie Fake"
+  824 "Carol Bove"
+  825 "Lena Hawkins"
+  827 "Quay Quinn Wolf"
+  828 "Math Bass"
+  829 "Guy Richards Smit"
+  830 "Joy Episalla"
+  831 "Karl England"
+  832 "Emily Weiskopf"
+  833 "Jeremy Coleman Smith"
+  834 "Kahrianne Kerr"
+  835 "Alex Goss"
+  836 "Noa Charuvi"}}

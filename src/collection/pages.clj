@@ -9,6 +9,10 @@
 
 (def site-name "Hoggard Wagner Collection")
 
+(def site-url
+  "The site's final address, for search engines and shared links."
+  "https://www.hoggardwagner.org")
+
 (defn- plain
   "Lower case, without accents."
   [s]
@@ -38,10 +42,33 @@
 (defn- nav-link [url text section]
   [:a (cond-> {:href url} (= text section) (assoc :aria-current "page")) text])
 
+(defn- sharing-tags [title path description images]
+  (let [url (str site-url path)
+        ;; Large enough to look good, without sending the biggest file.
+        file (some->> (:sizes (first images))
+                      (sort-by #(max (:width %) (:height %)))
+                      (partition-by #(< 1000 (max (:width %) (:height %))))
+                      first
+                      last
+                      :file)
+        property (fn [property content]
+                   (when content [:meta {:property property :content content}]))]
+    (list
+     [:link {:rel "canonical" :href url}]
+     (when description [:meta {:name "description" :content description}])
+     (property "og:site_name" site-name)
+     (property "og:title" title)
+     (property "og:description" description)
+     (property "og:type" "website")
+     (property "og:url" url)
+     (property "og:image" (str site-url (if file (str "/images/" file) "/share.png")))
+     [:meta {:name "twitter:card" :content "summary_large_image"}])))
+
 (defn- layout
   "A whole page. `title` is nil on the home page, where the site's name is the
-  heading. `section` is the navigation link to mark as current."
-  [{:keys [title section]} & body]
+  heading. `section` is the navigation link to mark as current. `path`,
+  `description` and `images` are for search engines and links shared elsewhere."
+  [{:keys [title section path description images]} & body]
   (str "<!DOCTYPE html>\n"
        (h/html {:mode :html}
          [:html {:lang "en"}
@@ -49,6 +76,7 @@
            [:meta {:charset "utf-8"}]
            [:meta {:name "viewport" :content "width=device-width, initial-scale=1"}]
            [:title (if title (str title " | " site-name) site-name)]
+           (when path (sharing-tags (or title site-name) path description images))
            [:link {:rel "icon" :href "/favicon.svg" :type "image/svg+xml"}]
            (for [font fonts]
              [:link {:rel "preload" :href font :as "font" :type "font/woff2"
@@ -186,7 +214,12 @@
                            [(str "/works/?decade=" (decade-slug work))
                             (str "The " (decade-slug work))])])]
     (layout
-     {:title by}
+     {:title by
+      :path (work-url work)
+      :description (str (str/join ", " (remove nil? [medium year]))
+                        (when (or medium year) ". ")
+                        site-name ".")
+      :images images}
      (pager "work" neighbours)
      [:article {:class "work"}
       [:div {:class "images"}
@@ -216,7 +249,11 @@
 (defn- artist-page [{:keys [name nationality website instagram bio] :as artist}
                     works exhibitions neighbours]
   (layout
-   {:title name}
+   {:title name
+    :path (artist-url artist)
+    :description (str (count works) (if (= 1 (count works)) " work" " works") " by " name
+                      " in the " site-name ".")
+    :images (some #(when (:sizes (first (:images %))) (:images %)) works)}
    (pager "artist" neighbours)
    [:h1 name]
    (when-let [details (seq (remove nil? [nationality (years artist)]))]
@@ -242,7 +279,8 @@
 
 (defn- works-page [works artists-of]
   (layout
-   {:title "Works" :section "Works"}
+   {:title "Works" :section "Works" :path "/works/"
+    :description (str "Search and browse " (count works) " works in the " site-name ".")}
    [:h1 "Works"]
    ;; Filtering needs the script, which shows this form.
    [:form {:id "filters" :hidden true}
@@ -281,7 +319,9 @@
         spacing (max 1 (quot (count one-per-artist) 12))
         fixed (map home-card (take 12 (take-nth spacing one-per-artist)))]
     (layout
-     {}
+     {:path "/"
+      :description (str "The art collection of Barry Hoggard and James Wagner: " (count works)
+                        " works by " (count (distinct (mapcat :artist-ids works))) " artists.")}
      (grid {:id "selection"} nil)
      (into [:template {:id "all-works"}] (map home-card) works-with-images)
      [:noscript (grid {} fixed)]
@@ -290,7 +330,8 @@
 (defn- artists-page [artists sort-key-of]
   (let [letter #(str/upper-case (subs (first (sort-key-of %)) 0 1))]
     (layout
-     {:title "Artists" :section "Artists"}
+     {:title "Artists" :section "Artists" :path "/artists/"
+      :description (str (count artists) " artists in the " site-name ".")}
      [:h1 "Artists"]
      (for [same-letter (partition-by letter artists)]
        [:section {:class "letter"}
@@ -314,14 +355,15 @@
       (throw (ex-info (str file " contains HTML. Only Markdown is supported.") {})))
     [:div {:class "prose"} content]))
 
-(defn- exhibition-page [{:keys [slug title details year work-ids text]} works artists-of]
+(defn- exhibition-page [{:keys [slug title details year work-ids text] :as exhibition}
+                        works artists-of]
   (let [shown (filter (comp (set work-ids) :id) works)]
     (when-let [missing (seq (remove (set (map :id works)) work-ids))]
       (throw (ex-info (str "content/exhibitions/" slug ".md lists work "
                            (str/join ", " missing) ", which isn't public in the export")
                       {:slug slug :missing missing})))
     (layout
-     {:title title}
+     {:title title :path (exhibition-url exhibition) :description (or details (str year))}
      [:h1 title]
      [:p {:class "details"} (or details year)]
      (markdown->hiccup (str "content/exhibitions/" slug ".md") text)
@@ -334,7 +376,8 @@
   (let [[_ title] (or (re-find #"\A\s*# +(.+)" text)
                       (throw (ex-info "content/about.md must start with a heading, such as # About"
                                       {})))]
-    (layout {:title (str/trim title) :section "About"}
+    (layout {:title (str/trim title) :section "About" :path "/about/"
+             :description (str "About the " site-name " of Barry Hoggard and James Wagner.")}
             (markdown->hiccup "content/about.md" text))))
 
 (defn site
@@ -388,3 +431,14 @@
                   link (fn [artist] (when artist [(artist-url artist) (:name artist)]))]]
         [(str (subs (artist-url artist) 1) "index.html")
          (artist-page artist works (exhibitions-of works) (map link neighbours))])))))
+
+(defn sitemap
+  "Lists every page for search engines, given the result of `site`."
+  [pages]
+  (str "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
+       "<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n"
+       (str/join (for [file (sort (keys pages))
+                       :when (not= "404.html" file)]
+                   (str "<url><loc>" site-url "/" (str/replace file #"index\.html$" "")
+                        "</loc></url>\n")))
+       "</urlset>\n"))

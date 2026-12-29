@@ -7,6 +7,7 @@
     collection.images-test
     collection.ingest-test
     collection.pages-test
+    collection.redirects-test
     collection.report-test
     collection.textile-test])
 

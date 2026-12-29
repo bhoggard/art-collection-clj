@@ -72,6 +72,18 @@
   (is (caught? #"broken link /images/9.webp"
                "<img src=\"/site.css\" srcset=\"/site.css 1w, /images/9.webp 2w\">")))
 
+(deftest addresses-on-the-final-site
+  (is (not (caught? #"broken" "<link href=\"https://www.hoggardwagner.org/works/1/\">")))
+  (is (caught? #"broken link /works/9/" "<link href=\"https://www.hoggardwagner.org/works/9/\">"))
+  (is (caught? #"broken link /images/9.webp"
+               "<meta content=\"https://www.hoggardwagner.org/images/9.webp\" property=\"og:image\">")))
+
+(deftest redirect-targets
+  (let [problems #(problems (assoc good "_redirects" %))]
+    (is (empty? (problems "/old /works/1/ 301\n/about-us /#top 301\n/index.php/* /:splat 301")))
+    (is (some #(re-find #"_redirects: broken link /works/9/" %)
+              (problems "/old /works/9/ 301")))))
+
 (deftest unconverted-markup
   (is (caught? #"unconverted" "&lt;a href=&quot;http://example.com&quot;&gt;"))
   (is (caught? #"unconverted" "&quot;show&quot;:http://example.com")))

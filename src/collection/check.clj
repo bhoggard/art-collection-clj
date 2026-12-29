@@ -4,7 +4,8 @@
   (:require [babashka.fs :as fs]
             [clojure.string :as str]
             [collection.images :as images]
-            [collection.ingest :as ingest]))
+            [collection.ingest :as ingest]
+            [collection.pages :as pages]))
 
 (def required-private ["Email" "Phone" "Address1"])
 
@@ -59,19 +60,36 @@
            :when label]
        label))))
 
+(defn- missing-file?
+  "True when an address on this site, starting with /, leads nowhere."
+  [files url]
+  (let [path (str/replace url #"[?#].*" "")]
+    (not (contains? files (cond-> (subs path 1)
+                            (str/ends-with? path "/") (str "index.html"))))))
+
+(defn- redirect-problems [files]
+  (for [line (str/split-lines (get files "_redirects" ""))
+        :let [[_ target] (str/split line #" ")]
+        :when (and target
+                   (not (str/includes? target ":splat"))
+                   (missing-file? files target))]
+    (str "_redirects: broken link " target)))
+
 (defn- link-problems [files html]
   (for [url (concat
+             (map second (re-seq #"<meta content=\"([^\"]*)\" property=\"og:(?:image|url)\"" html))
              (map second (re-seq #"(?:href|src)=\"([^\"]*)\"" html))
              (for [[_ srcset] (re-seq #"srcset=\"([^\"]*)\"" html)
                    candidate (str/split srcset #",\s*")]
                (first (str/split candidate #"\s+"))))
-        :let [path (str/replace url #"[?#].*" "")
-              file (cond-> (subs path (min 1 (count path)))
-                     (str/ends-with? path "/") (str "index.html"))]
+        ;; Full addresses on the final site must exist here too.
+        :let [url (if (str/starts-with? url (str pages/site-url "/"))
+                    (subs url (count pages/site-url))
+                    url)]
         :let [problem (cond
                         (re-find #"^(?:https?://|mailto:)" url) nil
                         (not (str/starts-with? url "/")) (str "unsafe link " url)
-                        (not (contains? files file)) (str "broken link " path))]
+                        (missing-file? files url) (str "broken link " (str/replace url #"[?#].*" "")))]
         :when problem]
     problem))
 
@@ -116,6 +134,7 @@
        (for [id (sort (remove public-ids page-ids))] (str "work " id " isn't public"))
        (for [id (sort (remove page-ids public-ids))] (str "work " id " has no page"))
        (image-file-problems files (filter public? pieces))
+       (redirect-problems files)
        (for [[path html] (sort files)
              :when (str/ends-with? path ".html")
              :let [text (unescape html)]
@@ -134,7 +153,7 @@
   (into {} (for [file (fs/glob dir "**" {:hidden true})
                  :when (fs/regular-file? file)
                  :let [path (str/join "/" (fs/components (fs/relativize dir file)))]]
-             [path (if (str/ends-with? path ".html") (slurp (fs/file file)) "")])))
+             [path (if (or (str/ends-with? path ".html") (= "_redirects" path)) (slurp (fs/file file)) "")])))
 
 (defn- metadata-problems [dir]
   (for [file (fs/glob dir "images/*.webp")

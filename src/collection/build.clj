@@ -5,7 +5,8 @@
             [collection.exhibitions :as exhibitions]
             [collection.images :as images]
             [collection.ingest :as ingest]
-            [collection.pages :as pages]))
+            [collection.pages :as pages]
+            [collection.redirects :as redirects]))
 
 (def headers
   ;; Remove X-Robots-Tag at launch, so search engines can list the site.
@@ -21,21 +22,27 @@
                           image (:images work)
                           size (:sizes image)]
                       (:file size))
-        files (assoc (pages/site collection
-                                 {:about (slurp "content/about.md")
-                                  :exhibitions (exhibitions/load-all)
-                                  :sort-names (edn/read-string
-                                               (slurp "resources/sort-names.edn"))})
+        exhibitions (exhibitions/load-all)
+        pages (pages/site collection
+                          {:about (slurp "content/about.md")
+                           :exhibitions exhibitions
+                           :sort-names (edn/read-string (slurp "resources/sort-names.edn"))})
+        files (assoc pages
                      "site.css" (slurp "resources/site.css")
                      "home.js" (slurp "resources/home.js")
                      "works.js" (slurp "resources/works.js")
                      "favicon.svg" (slurp "resources/favicon.svg")
+                     "sitemap.xml" (pages/sitemap pages)
+                     "robots.txt" (str "User-agent: *\nAllow: /\n\nSitemap: " pages/site-url "/sitemap.xml\n")
+                     "_redirects" (redirects/text collection exhibitions
+                                                  (edn/read-string (slurp "content/old-site.edn")))
                      "_headers" headers)]
     (fs/delete-tree dir)
     (doseq [[path text] files
             :let [file (fs/file dir path)]]
       (fs/create-dirs (fs/parent file))
       (spit file text))
+    (fs/copy "resources/share.png" (fs/path dir "share.png"))
     (fs/copy-tree "resources/fonts" (fs/path dir "fonts"))
     (fs/create-dirs (fs/path dir "images"))
     (doseq [file image-files]

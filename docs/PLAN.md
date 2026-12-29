@@ -222,17 +222,19 @@ find the filters still set.
 
 - [ ] Fresh export from Artwork Archive. Compare its public count with
       the live profile.
-- [ ] Social sharing images, which need the final address.
+- [x] Social sharing images: a work's own image, or `resources/share.png`.
+      Previews work once the final address does.
 - [x] About page with copyright notice, from `content/about.md`.
 - [x] Contact email on the About page: admin@hoggardwagner.org.
 - [ ] Check that mail to that address arrives.
 - [x] Exhibition pages, from `content/exhibitions/`, linked from their works.
 - [x] Artist dates and websites from the old site, in `content/artists.edn`, plus
       Instagram links and exhibitions on artist pages.
-- [ ] Sitemap; remove `noindex`.
-- [ ] Redirects from the current site, including `/Detail/occurrences/{name}` to
-      `/exhibitions/{name}/`, then connect the domain. Its DNS is already
-      on Cloudflare; leave the MX records for its email alone.
+- [x] Sitemap and `robots.txt`.
+- [x] Redirects from the current site, from `content/old-site.edn`.
+- [ ] Remove `noindex`, then connect the domain: `www`, with the bare
+      hoggardwagner.org redirecting to it (it is broken today). Its DNS is
+      already on Cloudflare; leave the MX records for its email alone.
 
 **Updating afterwards:** export both CSVs, replace the files, run `bb deploy`.
 
@@ -243,8 +245,9 @@ Decided 2026-12-28:
 1. **This replaces hoggardwagner.org**, without its Installation Views, contact
    form or Twitter links. The About page has press links, the mailing list and
    an email link.
-2. **Old artwork links** (`/Detail/objects/{id}`) all redirect to `/works/`,
-   because the export has no matching IDs.
+2. **Old artwork links** (`/Detail/objects/{id}`) redirect to the same work,
+   matched by title, artist and image. Works no longer shown go to their
+   artist, or to `/works/`.
 3. **All provenance is published**, including notes naming private people. It is
    already public on hoggardwagner.org and Artwork Archive (confirmed
    2026-12-29).
