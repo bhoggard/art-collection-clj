@@ -180,14 +180,18 @@
   "The script picks random works from the template before the page is drawn.
   Without JavaScript, visitors get the same evenly spread selection each time."
   [works artists-of]
-  (let [cards (for [work works :when (:sizes (first (:images work)))]
-                (card work (artists-of work) {}))
-        fixed (take 12 (take-nth (max 1 (quot (count cards) 12)) cards))]
+  (let [works-with-images (filter (comp :sizes first :images) works)
+        home-card (fn [work]
+                    (card work (artists-of work)
+                          {:data-artists (str/join " " (:artist-ids work))}))
+        one-per-artist (map first (partition-by :artist-ids works-with-images))
+        spacing (max 1 (quot (count one-per-artist) 12))
+        fixed (map home-card (take 12 (take-nth spacing one-per-artist)))]
     (layout
      nil
      [:h1 site-name]
      (grid {:id "selection" :class "home"} nil)
-     (into [:template {:id "all-works"}] cards)
+     (into [:template {:id "all-works"}] (map home-card) works-with-images)
      [:noscript (grid {:class "home"} fixed)]
      [:script {:src "/home.js"}]
      [:p [:a {:href "/works/"} (str "See all " (count works) " works")]])))

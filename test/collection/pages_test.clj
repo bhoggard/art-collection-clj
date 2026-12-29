@@ -143,6 +143,19 @@
     (testing "only works with images are picked"
       (is (not (str/includes? page "No picture"))))))
 
+(deftest home-page-artists
+  (let [with-image {:images [{:sizes sizes}]}
+        page (get (browse-site [with-image with-image (assoc with-image :artist-ids [11])]
+                               [{:id 10 :name "Ada Example" :last-name "Example"}
+                                {:id 11 :name "Ben Other" :last-name "Other"}])
+                  "index.html")
+        fixed (second (re-find #"<noscript>(.*)</noscript>" page))]
+    (testing "cards name their artist for the script"
+      (is (str/includes? page "data-artists=\"10\""))
+      (is (str/includes? page "data-artists=\"11\"")))
+    (testing "the fixed selection has one work per artist"
+      (is (= 2 (count (re-seq #"<li" fixed)))))))
+
 (deftest work-page-links-to-filters
   (let [page (get (browse-site [{:category "Works on Paper" :year 1994}]) "works/1/index.html")]
     (is (str/includes? page "href=\"/works/?category=works-on-paper\""))
