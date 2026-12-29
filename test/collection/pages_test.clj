@@ -161,6 +161,7 @@
                   "index.html")]
     (is (re-find #"<template[^>]*>.*/works/1/.*</template>" page))
     (is (re-find #"<noscript>.*/works/1/.*</noscript>" page))
+    (is (not (str/includes? page "See all")))
     (testing "only works with images are picked"
       (is (not (str/includes? page "No picture"))))))
 
@@ -194,6 +195,24 @@
     (testing "a missing heading or raw HTML stops the build"
       (is (thrown-with-msg? Exception #"start with a heading" (about "Hello")))
       (is (thrown-with-msg? Exception #"HTML" (about "# A\n\n<b>x</b>"))))))
+
+(deftest exhibitions
+  (let [exhibition {:slug "lines" :title "Lines" :year 2012 :details "A Gallery"
+                    :work-ids [2] :text "Some *text*."}
+        build #(browse-site [{:title "Not shown"} {:title "Shown"}] nil {:exhibitions [%]})
+        pages (build exhibition)]
+    (testing "the exhibition's page"
+      (let [page (get pages "exhibitions/lines/index.html")]
+        (doseq [s ["<h1>Lines</h1>" "A Gallery" "<em>text</em>" "href=\"/works/2/\""]]
+          (is (str/includes? page s) s))
+        (is (not (str/includes? page "Not shown")))))
+    (testing "artworks refer to it"
+      (is (re-find #"Exhibitions</h2>.*href=\"/exhibitions/lines/\".*Lines.*2012"
+                   (get pages "works/2/index.html")))
+      (is (not (str/includes? (get pages "works/1/index.html") "Exhibitions"))))
+    (testing "a work that isn't on the site stops the build"
+      (is (thrown-with-msg? Exception #"lines.md lists work 9"
+                            (build (assoc exhibition :work-ids [2 9])))))))
 
 (deftest artist-years
   (is (= "1970–2020" (pages/years {:birth-year 1970 :death-year 2020})))

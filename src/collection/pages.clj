@@ -22,6 +22,7 @@
       (str/replace #"^-|-$" "")))
 
 (defn work-url [{:keys [id]}] (str "/works/" id "/"))
+(defn exhibition-url [{:keys [slug]}] (str "/exhibitions/" slug "/"))
 (defn artist-url [{:keys [name]}] (str "/artists/" (slug name) "/"))
 
 (defn years [{:keys [birth-year death-year]}]
@@ -140,7 +141,8 @@
   [{:keys [title medium dimensions year edition signed? category description
            provenance images]
     :as work}
-   artists]
+   artists
+   exhibitions]
   (let [by (str title " by " (str/join ", " (map :name artists)))
         ;; Images without :sizes still point at the original, so never show those.
         images (filter :sizes images)
@@ -169,6 +171,12 @@
          [:div {:class "description"} (textile/->hiccup description)])
        (when provenance
          [:section [:h2 "Provenance"] [:div (textile/->hiccup provenance)]])
+       (when (seq exhibitions)
+         [:section
+          [:h2 "Exhibitions"]
+          (into [:ul]
+                (for [{:keys [title year] :as exhibition} exhibitions]
+                  [:li [:a {:href (exhibition-url exhibition)} title] ", " year]))])
        (when (seq related)
          [:section
           [:h2 "See more"]
@@ -239,8 +247,7 @@
      (grid {:id "selection"} nil)
      (into [:template {:id "all-works"}] (map home-card) works-with-images)
      [:noscript (grid {} fixed)]
-     [:script {:src "/home.js"}]
-     [:p {:class "more"} [:a {:href "/works/"} (str "See all " (count works) " works")]])))
+     [:script {:src "/home.js"}])))
 
 (defn- artists-page [artists sort-key-of]
   (let [letter #(str/upper-case (subs (first (sort-key-of %)) 0 1))]
@@ -262,23 +269,41 @@
                          (str/join ", " (map :id same)))
                     {:slug slug :ids (map :id same)}))))
 
+(defn- markdown->hiccup [file text]
+  (let [content (markdown/->hiccup text)]
+    ;; The Markdown library shows a warning in the page itself for these.
+    (when (str/includes? (pr-str content) "No default renderer")
+      (throw (ex-info (str file " contains HTML. Only Markdown is supported.") {})))
+    [:div {:class "prose"} content]))
+
+(defn- exhibition-page [{:keys [slug title details year work-ids text]} works artists-of]
+  (let [shown (filter (comp (set work-ids) :id) works)]
+    (when-let [missing (seq (remove (set (map :id works)) work-ids))]
+      (throw (ex-info (str "content/exhibitions/" slug ".md lists work "
+                           (str/join ", " missing) ", which isn't public in the export")
+                      {:slug slug :missing missing})))
+    (layout
+     {:title title}
+     [:h1 title]
+     [:p {:class "details"} (or details year)]
+     (markdown->hiccup (str "content/exhibitions/" slug ".md") text)
+     [:h2 {:class "grid-heading"} "Works"]
+     (grid {} (for [work shown] (card work (artists-of work) {}))))))
+
 (defn- about-page
   "The About page, from Markdown that starts with its title."
   [text]
   (let [[_ title] (or (re-find #"\A\s*# +(.+)" text)
                       (throw (ex-info "content/about.md must start with a heading, such as # About"
-                                      {})))
-        content (markdown/->hiccup text)]
-    ;; The Markdown library shows a warning in the page itself for these.
-    (when (str/includes? (pr-str content) "No default renderer")
-      (throw (ex-info "content/about.md contains HTML. Only Markdown is supported." {})))
+                                      {})))]
     (layout {:title (str/trim title) :section "About"}
-            [:div {:class "prose"} content])))
+            (markdown->hiccup "content/about.md" text))))
 
 (defn site
   "`sort-names` maps artists' full names to the names to file them under, where
-  Artwork Archive's last name is wrong. `about` is the About page's Markdown."
-  [{:keys [works artists]} & [{:keys [sort-names about]}]]
+  Artwork Archive's last name is wrong. `about` is the About page's Markdown,
+  and `exhibitions` are as read by collection.exhibitions."
+  [{:keys [works artists]} & [{:keys [sort-names about exhibitions]}]]
   (check-slugs artists)
   (let [artist-by-id (into {} (map (juxt :id identity)) artists)
         artists-of (fn [work] (map artist-by-id (:artist-ids work)))
@@ -309,7 +334,11 @@
      (concat
       (for [work works]
         [(str (subs (work-url work) 1) "index.html")
-         (work-page work (artists-of work))])
+         (work-page work (artists-of work)
+                    (filter #(some #{(:id work)} (:work-ids %)) exhibitions))])
+      (for [exhibition exhibitions]
+        [(str (subs (exhibition-url exhibition) 1) "index.html")
+         (exhibition-page exhibition works artists-of)])
       (for [artist artists]
         [(str (subs (artist-url artist) 1) "index.html")
          (artist-page artist (works-by-artist (:id artist)))])))))

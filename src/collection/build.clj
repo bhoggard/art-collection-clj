@@ -2,6 +2,7 @@
   "Writes the site to a folder, replacing whatever was there."
   (:require [babashka.fs :as fs]
             [clojure.edn :as edn]
+            [collection.exhibitions :as exhibitions]
             [collection.images :as images]
             [collection.ingest :as ingest]
             [collection.pages :as pages]))
@@ -20,6 +21,7 @@
                       (:file size))
         files (assoc (pages/site collection
                                  {:about (slurp "content/about.md")
+                                  :exhibitions (exhibitions/load-all)
                                   :sort-names (edn/read-string
                                                (slurp "resources/sort-names.edn"))})
                      "site.css" (slurp "resources/site.css")

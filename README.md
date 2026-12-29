@@ -34,4 +34,23 @@ The page is `content/about.md`, written in Markdown. It must start with a
 `# Heading`, and can't contain HTML. After editing it, run `bb build` to preview
 the change or `bb deploy` to publish it.
 
+## Exhibitions
+
+Each exhibition is a Markdown file in `content/exhibitions/`. The file's name
+becomes its address, so `english-kills.md` is `/exhibitions/english-kills/`.
+
+    ---
+    title: Name of the exhibition
+    year: 2012
+    details: Gallery, city and dates
+    works:
+    - 4970198 Charles Goldman, Distance Painting (18')
+    ---
+
+    Text about the exhibition.
+
+Only the number matters in the list of works. It is the Artwork Archive piece
+ID, which is also in the address of the work's page. Those pages link back to
+the exhibition by themselves. Link to a new exhibition from `content/about.md`.
+
 See [docs/PLAN.md](docs/PLAN.md) for the plan.

@@ -115,6 +115,7 @@ header, but the extra cells are at the end and can be ignored.
 | Artwork | `/works/{piece-id}/` |
 | All artists | `/artists/` |
 | Artist | `/artists/{name-slug}/` |
+| Exhibition | `/exhibitions/{file name}/` |
 | About | `/about/` |
 
 Artworks use the Artwork Archive ID because 60 public works share a title with
@@ -223,9 +224,12 @@ find the filters still set.
       the live profile.
 - [ ] Social sharing images, which need the final address.
 - [x] About page with copyright notice, from `content/about.md`.
-- [ ] Final text and contact email for the About page.
+- [x] Contact email on the About page: admin@hoggardwagner.org.
+- [ ] Check that mail to that address arrives.
+- [x] Exhibition pages, from `content/exhibitions/`, linked from their works.
 - [ ] Sitemap; remove `noindex`.
-- [ ] Redirects from the current site, then connect the domain. Its DNS is already
+- [ ] Redirects from the current site, including `/Detail/occurrences/{name}` to
+      `/exhibitions/{name}/`, then connect the domain. Its DNS is already
       on Cloudflare; leave the MX records for its email alone.
 
 **Updating afterwards:** export both CSVs, replace the files, run `bb deploy`.
@@ -235,7 +239,8 @@ find the filters still set.
 Decided 2026-12-28:
 
 1. **This replaces hoggardwagner.org**, without its Installation Views, contact
-   form or mailing list. The About page gets an email link instead.
+   form or Twitter links. The About page has press links, the mailing list and
+   an email link.
 2. **Old artwork links** (`/Detail/objects/{id}`) all redirect to `/works/`,
    because the export has no matching IDs.
 3. **All provenance is published**, including notes naming private people. It is

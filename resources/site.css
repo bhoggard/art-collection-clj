@@ -94,8 +94,6 @@ img {
 .few { --tallest: 80vh; margin-top: 2.5rem; }
 @media (min-width: 40rem) { .few { --columns: 2; } }
 
-.more { font-size: 1.125rem; }
-
 /* Works: search and filters */
 
 form { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin: 1.5rem 0 3rem; }
@@ -144,8 +142,10 @@ blockquote { margin: 0; }
 .artists a { text-decoration: none; }
 .artists a:hover { text-decoration: underline; }
 
-/* About */
+/* About and exhibitions */
 
 .prose { max-width: 40rem; line-height: 1.55; }
 .prose h2 { margin: 2rem 0 0.25rem; }
 .prose p + p, .prose li + li { margin-top: 0.75rem; }
+.details { margin: 0.5rem 0 2rem; color: var(--quiet); }
+.grid-heading { margin: 3rem 0 1.5rem; font-size: 1.25rem; font-weight: 400; }
