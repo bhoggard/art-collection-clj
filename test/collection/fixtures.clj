@@ -14,7 +14,7 @@
 
 (def contact-header
   ["Contact Id" "First Name" "Last Name" "Email" "Phone" "Website" "Birth Date"
-   "Death Date" "Nationality" "Address1" "Bio" "Notes" "Date Added"])
+   "Death Date" "Nationality" "Instagram URL" "Address1" "Bio" "Notes" "Date Added"])
 
 (defn row [header m]
   (when-let [unknown (seq (remove (set header) (keys m)))]

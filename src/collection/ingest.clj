@@ -32,7 +32,7 @@
 
 (def contact-columns
   ["Contact Id" "First Name" "Last Name" "Birth Date" "Death Date"
-   "Nationality" "Website" "Bio"])
+   "Nationality" "Website" "Instagram URL" "Bio"])
 
 ;; Values
 
@@ -145,6 +145,7 @@
      :death-year (parse-year (row "Death Date"))
      :nationality (clean (row "Nationality"))
      :website (web-url (row "Website"))
+     :instagram (web-url (row "Instagram URL"))
      :bio (clean (row "Bio"))}))
 
 ;; Collection
@@ -179,6 +180,29 @@
                       contact-rows)]
     (check-ids works (into #{} (map :id) artists))
     {:works works :artists artists}))
+
+(def ^:private artist-detail-checks
+  {:birth-year int? :death-year int? :nationality string?
+   :website web-url :instagram web-url})
+
+(defn add-artist-details
+  "Fills gaps in the export from content/artists.edn, a map from artists' full
+  names to details. The export's own values win."
+  [collection details]
+  (doseq [[artist fields] details
+          [field value] fields
+          :let [valid? (artist-detail-checks field)]]
+    (when-not (and valid? (valid? value))
+      (throw (ex-info (str "content/artists.edn: " artist " has a problem with "
+                           field " " (pr-str value))
+                      {:artist artist :field field}))))
+  (doseq [unknown (remove (into #{} (map :name) (:artists collection)) (keys details))]
+    (println "content/artists.edn: no artist on the site is named" unknown))
+  (update collection :artists
+          (partial mapv (fn [artist]
+                          (merge-with #(if (nil? %1) %2 %1)
+                                      artist
+                                      (details (:name artist)))))))
 
 (defn data-dir []
   (or (not-empty (System/getenv "ART_DATA_DIR"))

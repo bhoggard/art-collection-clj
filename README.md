@@ -34,6 +34,16 @@ The page is `content/about.md`, written in Markdown. It must start with a
 `# Heading`, and can't contain HTML. After editing it, run `bb build` to preview
 the change or `bb deploy` to publish it.
 
+## Artist details
+
+`content/artists.edn` fills in dates, nationalities and links that Artwork
+Archive doesn't have. Names must match the site's exactly, and Artwork Archive's
+own values are used where it has them. `docs/artist-links.md` lists websites that
+still need finding.
+
+    "Keith Haring"
+      {:birth-year 1958 :death-year 1990 :website "https://www.haring.com/"}
+
 ## Exhibitions
 
 Each exhibition is a Markdown file in `content/exhibitions/`. The file's name

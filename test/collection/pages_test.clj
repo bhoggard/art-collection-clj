@@ -214,6 +214,43 @@
       (is (thrown-with-msg? Exception #"lines.md lists work 9"
                             (build (assoc exhibition :work-ids [2 9])))))))
 
+(deftest artist-links-and-exhibitions
+  (let [page (get (browse-site [{}] [{:id 10 :name "Ada Example" :last-name "Example"
+                                      :website "https://ada.example/"
+                                      :instagram "https://www.instagram.com/ada/"}]
+                               {:exhibitions [{:slug "lines" :title "Lines" :year 2012
+                                               :work-ids [1] :text ""}]})
+                  "artists/ada-example/index.html")]
+    (doseq [s ["<a href=\"https://ada.example/\">Website</a>"
+               "<a href=\"https://www.instagram.com/ada/\">Instagram</a>"
+               "href=\"/exhibitions/lines/\""]]
+      (is (str/includes? page s) s)))
+  (let [page (get (browse-site [{}]) "artists/ada-example/index.html")]
+    (is (not (re-find #"Website|Instagram|Exhibitions" page)))))
+
+(deftest previous-and-next
+  (let [artists [{:id 10 :name "Ada Abel" :last-name "Abel"}
+                 {:id 11 :name "Ben Baker" :last-name "Baker"}
+                 {:id 12 :name "Cy Cole" :last-name "Cole"}]
+        pages (browse-site [{:title "Three" :artist-ids [12]}
+                            {:title "One"}
+                            {:title "Two" :artist-ids [11]}]
+                           artists)
+        link (fn [page rel]
+               (second (or (re-find (re-pattern (str "<a [^>]*href=\"([^\"]+)\"[^>]*rel=\"" rel "\"")) page)
+                           (re-find (re-pattern (str "<a [^>]*rel=\"" rel "\"[^>]*href=\"([^\"]+)\"")) page))))]
+    (testing "artists follow the artist list"
+      (let [page (get pages "artists/ben-baker/index.html")]
+        (is (= ["/artists/ada-abel/" "/artists/cy-cole/"] [(link page "prev") (link page "next")]))
+        (is (str/includes? page "aria-label=\"Next artist: Cy Cole\""))))
+    (testing "works follow the works list"
+      (let [page (get pages "works/3/index.html")]
+        (is (= ["/works/2/" "/works/1/"] [(link page "prev") (link page "next")]))
+        (is (str/includes? page "aria-label=\"Previous work: One by Ada Abel\""))))
+    (testing "the ends have one link"
+      (is (nil? (link (get pages "artists/ada-abel/index.html") "prev")))
+      (is (nil? (link (get pages "works/1/index.html") "next"))))))
+
 (deftest artist-years
   (is (= "1970–2020" (pages/years {:birth-year 1970 :death-year 2020})))
   (is (= "died 2020" (pages/years {:death-year 2020})))

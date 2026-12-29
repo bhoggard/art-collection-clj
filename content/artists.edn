@@ -1,0 +1,304 @@
+;; Details about artists that Artwork Archive doesn't have, by full name.
+;;
+;; Fields: :birth-year :death-year :nationality :website :instagram
+;;
+;; Artwork Archive's own values are used where it has them. The first entries came
+;; from the old hoggardwagner.org, with links checked in December 2026.
+{"Type A"
+  {:website "http://www.typea.us/"}
+ "Chuck Agro"
+  {:birth-year 1955}
+ "Meredith Allen"
+  {:birth-year 1964 :death-year 2011}
+ "Maria Alós"
+  {:birth-year 1973 :death-year 2011}
+ "Adam Ames"
+  {:birth-year 1969 :website "http://www.adamames.com/"}
+ "Kevin Andrew Curran"
+  {:website "https://kevinandrewcurran.com/"}
+ "Cory Arcangel"
+  {:birth-year 1978 :website "https://coryarcangel.com/"}
+ "Mike Asente"
+  {:website "https://mikeasente.com/"}
+ "Stacy Asher"
+  {:website "https://stacyasher.com/"}
+ "Lyle Ashton Harris"
+  {:birth-year 1965 :website "http://www.lyleashtonharris.com/"}
+ "Tracey Baran"
+  {:birth-year 1975 :death-year 2008 :website "https://www.tonkonow.com/baran.html"}
+ "Burt Barr"
+  {:birth-year 1938}
+ "Man Bartlett"
+  {:birth-year 1981 :website "http://manbartlett.com/"}
+ "Math Bass"
+  {:birth-year 1981}
+ "Larissa Bates"
+  {:birth-year 1981 :website "https://www.larissabates.com/"}
+ "Michael Behle"
+  {:website "https://www.michaelbehle.com/"}
+ "Clarina Bezzola"
+  {:website "https://clarinabezzola.com/"}
+ "Ross Bleckner"
+  {:birth-year 1949}
+ "Jennifer Bolande"
+  {:birth-year 1957 :website "https://jbolande.com/"}
+ "Gregory Botts"
+  {:website "https://www.gregorybotts.com/"}
+ "Carol Bove"
+  {:birth-year 1971}
+ "Sebastiaan Bremer"
+  {:birth-year 1970}
+ "Marco Breuer"
+  {:birth-year 1966}
+ "Christopher Brooks"
+  {:birth-year 1959 :website "https://www.christopherbrooks101.com/"}
+ "Bill Burns"
+  {:birth-year 1957 :website "http://billburnsprojects.com/"}
+ "David Byrne"
+  {:birth-year 1952 :website "https://davidbyrne.com/"}
+ "Bill Bytsura"
+  {:website "https://www.bytsura.com/"}
+ "Matthew Callinan"
+  {:birth-year 1970}
+ "Peter Campus"
+  {:birth-year 1937}
+ "Noa Charuvi"
+  {:website "https://www.noacharuvi.com/"}
+ "Fritz Chesnut"
+  {:birth-year 1973 :website "http://www.fritzchesnut.com/"}
+ "Jennifer Coates"
+  {:birth-year 1973 :website "https://www.jenniferlcoates.com/"}
+ "Bruce Cratsley"
+  {:birth-year 1944 :death-year 1998}
+ "Fred Cray"
+  {:birth-year 1957 :website "http://fredcray.com/"}
+ "Jennifer Dalton"
+  {:website "http://www.jenniferdalton.com/"}
+ "Wister David Lamb III"
+  {:website "https://genericplacebo.blogspot.com/"}
+ "Rupert Deese"
+  {:birth-year 1952}
+ "Matthew Deleget"
+  {:birth-year 1972 :website "https://www.matthewdeleget.com/"}
+ "Wijnanda Deroo"
+  {:birth-year 1955}
+ "Eric Doeringer"
+  {:website "https://www.ericdoeringer.com/"}
+ "Felix Droese"
+  {:birth-year 1950 :website "https://www.felixdroese.de/"}
+ "Alyssa Duhé"
+  {:website "http://www.alyssaduhe.com/"}
+ "Karl England"
+  {:birth-year 1975 :website "http://www.karlengland.com/"}
+ "Joy Episalla"
+  {:website "https://www.joyepisalla.com/"}
+ "James Esber"
+  {:website "http://www.jamesesber.com/pages/index.php"}
+ "Mike Estabrook"
+  {:birth-year 1970}
+ "Edie Fake"
+  {:birth-year 1980}
+ "Carl Ferrero"
+  {:website "https://carlferrero.com/"}
+ "Louise Fishman"
+  {:birth-year 1939}
+ "Eve Fowler"
+  {:birth-year 1964}
+ "Tom Fuhs"
+  {:website "http://www.thomasfuhs.com/Site_2/maine_meditation.html"}
+ "Paul Gabrielli"
+  {:birth-year 1982}
+ "Ksenia Galiaeva"
+  {:birth-year 1976 :website "http://www.kseniagaliaeva.com/"}
+ "Rico Gatson"
+  {:birth-year 1966}
+ "Gelitin"
+  {:website "https://www.gelitin.net/"}
+ "Ben Godward"
+  {:birth-year 1980 :website "https://bengodward.com/"}
+ "Dan Golden"
+  {:website "https://www.dangolden.com/"}
+ "Charles Goldman"
+  {:birth-year 1966}
+ "Danny Goodwin"
+  {:website "https://www.dannygoodwin.com/"}
+ "Alex Goss"
+  {:birth-year 1991 :website "https://alexgoss.net/"}
+ "Everest Hall"
+  {:website "http://www.bellwethergallery.com/artistsindex_01.cfm?fid=15"}
+ "Jason Hanasik"
+  {:birth-year 1981 :website "https://www.jasonhanasik.com/"}
+ "Michelle Handelman"
+  {:website "https://www.michellehandelman.com/"}
+ "Jeffrey Hargrave"
+  {:birth-year 1973}
+ "Keith Haring"
+  {:birth-year 1958 :death-year 1990 :website "http://haring.com/"}
+ "Halsey Hathaway"
+  {:birth-year 1980 :website "http://halseyhathaway.com/"}
+ "Lena Hawkins"
+  {:birth-year 1987 :website "https://lenahawkins.com/"}
+ "Tahir Hemphill"
+  {:website "http://tahirhemphill.com/"}
+ "Wai-Jee Ho"
+  {:birth-year 1989}
+ "Christian Holstad"
+  {:birth-year 1972 :website "https://www.christianholstad.com/"}
+ "David Humphrey"
+  {:birth-year 1955 :website "https://www.davidhumphreynyc.com/"}
+ "Xylor Jane"
+  {:birth-year 1963 :website "https://canadanewyork.com/artists/xylor-jane/"}
+ "Kristen Jensen"
+  {:birth-year 1976}
+ "Kim Jones"
+  {:birth-year 1944}
+ "Jane Kaplowitz"
+  {:birth-year 1949}
+ "Deborah Kass"
+  {:birth-year 1952 :website "http://deborahkass.com/"}
+ "Marni Kotak"
+  {:website "https://www.marnikotak.com/"}
+ "Aaron Krach"
+  {:birth-year 1972 :website "https://aaronkrach.com/"}
+ "Denise Kupferschmidt"
+  {:birth-year 1979 :website "http://denisekupferschmidt.com/"}
+ "Jesse Lambert"
+  {:birth-year 1972 :website "https://www.jesselambert.net/"}
+ "Margaret Lee"
+  {:birth-year 1980 :website "https://margaretlee.info/"}
+ "Sebastian Lemm"
+  {:birth-year 1970 :website "https://www.sebastianlemm.work/"}
+ "Scott Lifshutz"
+  {:birth-year 1960}
+ "Sharon Louden"
+  {:website "https://www.sharonlouden.com/"}
+ "Michael Mandiberg"
+  {:birth-year 1977 :website "https://www.mandiberg.com/"}
+ "Fabian Marcaccio"
+  {:birth-year 1963}
+ "Taiji Matsue"
+  {:website "https://www.lagalerie.de/taiji.html"}
+ "Allan McCollum"
+  {:birth-year 1944 :website "http://allanmccollum.net/allanmcnyc/"}
+ "Ted McGrath"
+  {:website "https://www.tedmcgrath.com/"}
+ "Deborah Mesa-Pelly"
+  {:birth-year 1968}
+ "Slava Mogutin"
+  {:birth-year 1974 :website "https://slavamogutin.com/"}
+ "Franco Mondini-Ruiz"
+  {:birth-year 1961 :website "http://francomondiniruiz.com/"}
+ "Teresa Moro"
+  {:birth-year 1970}
+ "Mark Morrisroe"
+  {:birth-year 1959 :death-year 1989}
+ "Carlos Motta"
+  {:birth-year 1978 :website "http://www.carlosmotta.com/"}
+ "MTAA"
+  {:website "http://www.mteww.com/"}
+ "Emily Noelle Lambert"
+  {:website "https://emilynoellelambert.net/"}
+ "Filip Noterdaeme"
+  {:website "http://www.homelessmuseum.org/"}
+ "Marisa Olson"
+  {:birth-year 1977}
+ "Paul P"
+  {:birth-year 1977}
+ "Sarah Peters"
+  {:birth-year 1973}
+ "Jack Pierson"
+  {:birth-year 1960 :website "https://cheimread.com/artists/23-jack-pierson/"}
+ "Jonathan Podwil"
+  {:birth-year 1966}
+ "John Powers"
+  {:website "https://www.johnpowers.us/"}
+ "Quay Quinn Wolf"
+  {:birth-year 1989 :website "https://quayquinnwolf.com/"}
+ "Nic Rad"
+  {:birth-year 1982 :website "https://www.nic-rad.com/"}
+ "Paul Ramirez Jonas"
+  {:birth-year 1965}
+ "Birgit Ramsauer"
+  {:birth-year 1962 :website "http://www.birgitramsauer.net/"}
+ "Robert Rauschenberg"
+  {:birth-year 1925 :death-year 2008}
+ "David Reed"
+  {:birth-year 1946 :website "https://www.davidreedstudio.com/"}
+ "James Reeder"
+  {:birth-year 1968}
+ "Christopher Reiger"
+  {:birth-year 1977}
+ "Hunter Reynolds"
+  {:birth-year 1959}
+ "Walter Robinson"
+  {:birth-year 1950 :website "https://www.walterrobinsonart.com/"}
+ "Daniel Rushton"
+  {:birth-year 1975}
+ "Tom Sachs"
+  {:website "https://www.tomsachs.com/"}
+ "Carol Salmanson"
+  {:website "https://www.carolsalmanson.com/"}
+ "Dean Sameshima"
+  {:birth-year 1971 :website "https://deansameshima.com/"}
+ "Michael Sarff"
+  {:birth-year 1967 :website "https://tinjail.com/"}
+ "Collier Schorr"
+  {:birth-year 1963}
+ "Polly Shindler"
+  {:birth-year 1977 :website "https://pollyshindlerpainting.com/"}
+ "Cary Smith"
+  {:birth-year 1955}
+ "Kiki Smith"
+  {:birth-year 1954}
+ "Shinique Smith"
+  {:birth-year 1971 :website "https://www.shiniquesmith.com/"}
+ "Joshua Smith"
+  {:birth-year 1983}
+ "Allison Smith"
+  {:birth-year 1972 :website "https://sunnyasmith.com/"}
+ "Federico Solmi"
+  {:birth-year 1973 :website "https://www.federicosolmi.com/"}
+ "Humphrey Spender"
+  {:birth-year 1910 :death-year 2005}
+ "Wolfgang Staehle"
+  {:birth-year 1950 :website "https://www.wolfgangstaehle.info/"}
+ "Hiroshi Sunairi"
+  {:birth-year 1972}
+ "Ian Swanson"
+  {:birth-year 1983}
+ "Joseph T. Keiley"
+  {:birth-year 1869 :death-year 1914}
+ "J. T. Kirkland"
+  {:website "https://www.jtkirkland.com/"}
+ "Wolfgang Tillmans"
+  {:birth-year 1968 :website "https://www.tillmans.co.uk/"}
+ "Scott Treleaven"
+  {:website "http://www.scotttreleaven.com/"}
+ "Clement Valla"
+  {:website "https://clementvalla.com/"}
+ "Inez van Lamsweerde"
+  {:birth-year 1963}
+ "Michelle Vaughan"
+  {:birth-year 1971 :website "https://www.michellevaughan.net/"}
+ "Chris Verene"
+  {:birth-year 1969 :website "https://www.chrisverene.com/"}
+ "Artie Vierkant"
+  {:birth-year 1986 :website "http://artievierkant.com/"}
+ "Don Voisine"
+  {:website "http://www.mckenziefineart.com/artists/voisine/Voisine.html"}
+ "James Wagner"
+  {:birth-year 1940 :website "https://jameswagner.com/"}
+ "Tenesh Webber"
+  {:birth-year 1963 :website "https://www.teneshwebber.com/"}
+ "Judi Werthein"
+  {:birth-year 1967}
+ "Michael Williams"
+  {:birth-year 1979}
+ "Robert Wilson"
+  {:birth-year 1941 :website "https://robertwilson.com/"}
+ "David Wojnarowicz"
+  {:birth-year 1954 :death-year 1992}
+ "Randy Wray"
+  {:website "https://www.randywray.net/"}
+ "Bryan Zimmerman"
+  {:birth-year 1973}}

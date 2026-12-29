@@ -80,7 +80,7 @@ Pieces: `Piece Id`, `Name`, `Artist Id(s)`, `Category`, `Subcategory`, `Medium`,
 `Provenance Notes`, `Edition Info`, image URLs and captions, `Public`.
 
 Contacts: `Contact Id`, `First Name`, `Last Name`, `Birth Date`, `Death Date`,
-`Nationality`, `Website`, `Bio`. Only the year is kept from birth and death
+`Nationality`, `Website`, `Instagram URL`, `Bio`. Only the year is kept from birth and death
 dates.
 
 `Notes` is deliberately excluded: 8 public works mention prices there.
@@ -135,7 +135,7 @@ unique. The build fails if two ever produce the same slug.
       pages.clj             Hiccup page functions
       build.clj             writes public/
       check.clj             privacy and link checks on public/
-    content/                about.md, the text of the About page
+    content/                about.md, exhibitions/ and artists.edn
     resources/              site.css, scripts, fonts, favicon, sort-names.edn
     test/                   clojure.test, invented fixture data only
     cache/                  downloaded and resized images, git-ignored
@@ -227,6 +227,8 @@ find the filters still set.
 - [x] Contact email on the About page: admin@hoggardwagner.org.
 - [ ] Check that mail to that address arrives.
 - [x] Exhibition pages, from `content/exhibitions/`, linked from their works.
+- [x] Artist dates and websites from the old site, in `content/artists.edn`, plus
+      Instagram links and exhibitions on artist pages.
 - [ ] Sitemap; remove `noindex`.
 - [ ] Redirects from the current site, including `/Detail/occurrences/{name}` to
       `/exhibitions/{name}/`, then connect the domain. Its DNS is already

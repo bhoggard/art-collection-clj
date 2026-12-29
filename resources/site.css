@@ -91,7 +91,11 @@ img {
 .caption a:hover { text-decoration: underline; }
 .caption p + p { color: var(--quiet); }
 
-.few { --tallest: 80vh; margin-top: 2.5rem; }
+.links { display: flex; gap: 1.5rem; }
+.grid + section { margin-top: 1rem; }
+
+.artist-works { margin-top: 2.5rem; }
+.few { --tallest: 80vh; }
 @media (min-width: 40rem) { .few { --columns: 2; } }
 
 /* Works: search and filters */
@@ -110,6 +114,11 @@ input[type="search"] {
 input[type="search"]::placeholder { color: var(--quiet); opacity: 1; }
 select { max-width: 100%; padding: 0.4rem 0.5rem; border: 1px solid var(--line); }
 #status { margin-left: auto; color: var(--quiet); }
+
+/* Previous and next */
+
+.pager { justify-content: flex-end; margin: -1.5rem 0 1.5rem; font-size: 1rem; }
+.pager span { visibility: hidden; }
 
 /* One work */
 
@@ -147,5 +156,5 @@ blockquote { margin: 0; }
 .prose { max-width: 40rem; line-height: 1.55; }
 .prose h2 { margin: 2rem 0 0.25rem; }
 .prose p + p, .prose li + li { margin-top: 0.75rem; }
-.details { margin: 0.5rem 0 2rem; color: var(--quiet); }
+.details { margin: 0.5rem 0 1rem; color: var(--quiet); }
 .grid-heading { margin: 3rem 0 1.5rem; font-size: 1.25rem; font-weight: 400; }

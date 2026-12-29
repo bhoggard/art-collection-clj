@@ -96,15 +96,32 @@
 (deftest artist-fields
   (is (= {:id 10 :first-name "Ada" :last-name "Example" :name "Ada Example"
           :birth-year 1970 :death-year 2020 :nationality "Belgian"
-          :website "https://example.com/" :bio "A painter."}
+          :website "https://example.com/" :instagram "https://www.instagram.com/ada/"
+          :bio "A painter."}
          (artist {"Birth Date" "1970-02-03" "Death Date" "2020"
                   "Nationality" "Belgian" "Website" "https://example.com/"
+                  "Instagram URL" "https://www.instagram.com/ada/"
                   "Bio" "A painter."})))
   (testing "one-word names, such as collectives"
     (is (= "Example" (:name (artist {"First Name" ""}))))
     (is (= "Ada" (:name (artist {"Last Name" ""})))))
   (testing "only web links are kept"
     (is (nil? (:website (artist {"Website" "javascript:alert(1)"}))))))
+
+(deftest extra-artist-details
+  (let [collection {:works [] :artists [{:id 1 :name "Ada Example" :birth-year 1970 :website nil}
+                                        {:id 2 :name "Ben Other" :birth-year nil}]}
+        add #(ingest/add-artist-details collection %)]
+    (testing "gaps are filled, but the export's own values win"
+      (is (= [{:id 1 :name "Ada Example" :birth-year 1970 :website "https://ada.example/"}
+              {:id 2 :name "Ben Other" :birth-year nil}]
+             (:artists (add {"Ada Example" {:birth-year 1888 :website "https://ada.example/"}})))))
+    (testing "mistakes stop the build"
+      (is (thrown-with-msg? Exception #"Ada Example.*:web-site" (add {"Ada Example" {:web-site "x"}})))
+      (is (thrown-with-msg? Exception #"Ada Example.*:website" (add {"Ada Example" {:website "ada.example"}})))
+      (is (thrown-with-msg? Exception #"Ada Example.*:birth-year" (add {"Ada Example" {:birth-year "1970"}}))))
+    (testing "unknown names are reported, since a work may have become private"
+      (is (str/includes? (with-out-str (add {"Ada Exmaple" {:birth-year 1970}})) "Ada Exmaple")))))
 
 (deftest several-artists
   (let [result (ingest/collection (f/pieces {"Artist Id(s)" "11, 10"})

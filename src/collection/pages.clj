@@ -79,6 +79,29 @@
       (str/replace #"[^\p{L}\p{N}]+" " ")
       str/trim))
 
+(defn- pager
+  "Links to the pages before and after this one. Each is a pair of URL and
+  description, or nil at the ends of the list."
+  [kind [previous following]]
+  (let [link (fn [[url description] rel text]
+               (if url
+                 [:a {:href url :rel rel :aria-label (str text " " kind ": " description)
+                      :title description}
+                  text]
+                 ;; Keeps the other link in the same place.
+                 [:span {:aria-hidden "true"} text]))]
+    [:nav {:class "pager" :aria-label (str "More " kind "s")}
+     (link previous "prev" "Previous")
+     (link following "next" "Next")]))
+
+(defn- with-neighbours
+  "Pairs each item with the items before and after it."
+  [items]
+  (map (fn [previous item following] [item [previous following]])
+       (cons nil items)
+       items
+       (concat (rest items) [nil])))
+
 (defn- size-style
   "Passes an image's size to the stylesheet, which uses it to avoid enlarging
   the image and to keep the page from jumping as it loads."
@@ -136,13 +159,19 @@
              (not first?) (assoc :loading "lazy"))]
      (when caption [:figcaption caption])]))
 
+(defn- exhibition-list [exhibitions]
+  (into [:ul]
+        (for [{:keys [title year] :as exhibition} exhibitions]
+          [:li [:a {:href (exhibition-url exhibition)} title] ", " year])))
+
 (defn- work-page
   "The text follows the order of a gallery wall label."
   [{:keys [title medium dimensions year edition signed? category description
            provenance images]
     :as work}
    artists
-   exhibitions]
+   exhibitions
+   neighbours]
   (let [by (str title " by " (str/join ", " (map :name artists)))
         ;; Images without :sizes still point at the original, so never show those.
         images (filter :sizes images)
@@ -158,6 +187,7 @@
                             (str "The " (decade-slug work))])])]
     (layout
      {:title by}
+     (pager "work" neighbours)
      [:article {:class "work"}
       [:div {:class "images"}
        (if (seq images)
@@ -174,24 +204,29 @@
        (when (seq exhibitions)
          [:section
           [:h2 "Exhibitions"]
-          (into [:ul]
-                (for [{:keys [title year] :as exhibition} exhibitions]
-                  [:li [:a {:href (exhibition-url exhibition)} title] ", " year]))])
+          (exhibition-list exhibitions)])
        (when (seq related)
          [:section
           [:h2 "See more"]
           (into [:ul] (map (fn [[url text]] [:li [:a {:href url} text]])) related)])]])))
 
-(defn- artist-page [{:keys [name nationality website bio] :as artist} works]
+(defn- artist-page [{:keys [name nationality website instagram bio] :as artist}
+                    works exhibitions neighbours]
   (layout
    {:title name}
+   (pager "artist" neighbours)
    [:h1 name]
    (when-let [details (seq (remove nil? [nationality (years artist)]))]
-     [:p (str/join ", " details)])
+     [:p {:class "details"} (str/join ", " details)])
    (when bio [:div {:class "description"} (textile/->hiccup bio)])
-   (when website [:p [:a {:href website} "Website"]])
+   (when (or website instagram)
+     [:ul {:class "links"}
+      (when website [:li [:a {:href website} "Website"]])
+      (when instagram [:li [:a {:href instagram} "Instagram"]])])
    ;; Most artists have one work, which would look lost in a grid of four.
-   (grid (if (< (count works) 3) {:class "few"} {}) (map card works))))
+   (grid {:class (str "artist-works" (when (< (count works) 3) " few"))} (map card works))
+   (when (seq exhibitions)
+     [:section [:h2 "Exhibitions"] (exhibition-list exhibitions)])))
 
 (defn- sort-key [s] (slug (or s "")))
 
@@ -318,7 +353,9 @@
         works-by-artist (reduce (fn [m work]
                                   (reduce #(update %1 %2 (fnil conj []) work)
                                           m (:artist-ids work)))
-                                {} works)]
+                                {} works)
+        exhibitions-of (fn [works]
+                         (filter #(some (set (map :id works)) (:work-ids %)) exhibitions))]
     (into
      {"index.html"
       (home-page works artists-of)
@@ -332,13 +369,19 @@
       "artists/index.html"
       (artists-page artists sort-key-of)}
      (concat
-      (for [work works]
+      (for [[work neighbours] (with-neighbours works)
+            :let [link (fn [work]
+                         (when work
+                           [(work-url work)
+                            (str (:title work) " by "
+                                 (str/join ", " (map :name (artists-of work))))]))]]
         [(str (subs (work-url work) 1) "index.html")
-         (work-page work (artists-of work)
-                    (filter #(some #{(:id work)} (:work-ids %)) exhibitions))])
+         (work-page work (artists-of work) (exhibitions-of [work]) (map link neighbours))])
       (for [exhibition exhibitions]
         [(str (subs (exhibition-url exhibition) 1) "index.html")
          (exhibition-page exhibition works artists-of)])
-      (for [artist artists]
+      (for [[artist neighbours] (with-neighbours artists)
+            :let [works (works-by-artist (:id artist))
+                  link (fn [artist] (when artist [(artist-url artist) (:name artist)]))]]
         [(str (subs (artist-url artist) 1) "index.html")
-         (artist-page artist (works-by-artist (:id artist)))])))))
+         (artist-page artist works (exhibitions-of works) (map link neighbours))])))))

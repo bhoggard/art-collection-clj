@@ -14,7 +14,9 @@
        "/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n"))
 
 (defn run [dir]
-  (let [collection (images/attach (ingest/load-collection) (images/load-index))
+  (let [collection (-> (ingest/load-collection)
+                       (ingest/add-artist-details (edn/read-string (slurp "content/artists.edn")))
+                       (images/attach (images/load-index)))
         image-files (for [work (:works collection)
                           image (:images work)
                           size (:sizes image)]
