@@ -82,6 +82,11 @@
     (when (and url (re-find #"(?i)^https?://" url))
       url)))
 
+(defn decade
+  "The first year of the work's decade, or nil when it has no date."
+  [{:keys [year]}]
+  (when year (* 10 (quot year 10))))
+
 ;; Rows
 
 (defn- strip-bom [s]

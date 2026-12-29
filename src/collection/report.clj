@@ -3,15 +3,12 @@
   (:require [clojure.string :as str]
             [collection.ingest :as ingest]))
 
-(defn- decade [{:keys [year]}]
-  (when year (* 10 (quot year 10))))
-
 (defn summary [{:keys [works artists]}]
   {:works (count works)
    :artists (count artists)
    :images (count (mapcat :images works))
    :categories (frequencies (map :category works))
-   :decades (frequencies (map decade works))
+   :decades (frequencies (map ingest/decade works))
    :no-image (filterv (comp empty? :images) works)
    :no-year (filterv (comp nil? :year) works)
    :no-category (filterv (comp nil? :category) works)})

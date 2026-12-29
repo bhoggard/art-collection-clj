@@ -73,6 +73,81 @@
     (testing "full birth dates stay private"
       (is (not (str/includes? page "1970-02-03"))))))
 
+(def sizes [{:file "7-480.webp" :width 480 :height 320}
+            {:file "7-900.webp" :width 900 :height 600}])
+
+(defn- browse-site [works & [artists options]]
+  (pages/site {:works (map-indexed #(merge {:id (inc %1) :title (str "Work " (inc %1))
+                                            :artist-ids [10] :images []}
+                                           %2)
+                                   works)
+               :artists (or artists [{:id 10 :name "Ada Example" :first-name "Ada"
+                                      :last-name "Example"}])}
+              options))
+
+(defn- in-order? [page & strings]
+  (let [positions (map #(str/index-of page %) strings)]
+    (and (every? some? positions) (apply < positions))))
+
+(deftest works-list
+  (let [page (get (browse-site [{:title "Séance’s" :medium "Oil & wax"
+                                 :category "Film, Video & New Media" :year 1994
+                                 :images [{:sizes sizes}]}
+                                {:title "Plain"}])
+                  "works/index.html")]
+    (testing "cards carry what the filters need"
+      (doseq [s ["data-category=\"film-video-new-media\"" "data-decade=\"1990s\""
+                 "data-search=\"seances ada example oil wax\""
+                 "data-decade=\"undated\"" "src=\"/images/7-480.webp\""]]
+        (is (str/includes? page s) s)))
+    (testing "every category and decade is offered"
+      (doseq [s ["<option value=\"film-video-new-media\">Film, Video &amp; New Media</option>"
+                 "<option value=\"1990s\">1990s</option>"
+                 "<option value=\"undated\">Undated</option>"]]
+        (is (str/includes? page s) s)))
+    (testing "filters stay hidden until the script runs"
+      (is (re-find #"<form[^>]* hidden" page)))))
+
+(deftest undated-is-only-offered-when-needed
+  (is (not (str/includes? (get (browse-site [{:year 1994}]) "works/index.html")
+                          "Undated"))))
+
+(deftest works-are-in-artist-order
+  (is (in-order? (get (browse-site [{:title "Late" :artist-ids [11] :year 2001}
+                                    {:title "Zed" :artist-ids [11] :year 1999}
+                                    {:title "Undated work" :artist-ids [11]}
+                                    {:title "Other"}]
+                                   [{:id 10 :name "Zoe Abel" :first-name "Zoe" :last-name "Abel"}
+                                    {:id 11 :name "Ada Young" :first-name "Ada" :last-name "Young"}])
+                      "works/index.html")
+                 ">Other<" ">Zed<" ">Late<" ">Undated work<")))
+
+(deftest artists-list
+  (let [artists [{:id 10 :name "Lyle Ashton Harris" :first-name "Lyle" :last-name "Ashton Harris"}
+                 {:id 11 :name "Ada Baker" :first-name "Ada" :last-name "Baker"}
+                 {:id 12 :name "Émile Ébert" :first-name "Émile" :last-name "Ébert"}
+                 {:id 13 :name "MTAA" :first-name "MTAA" :last-name nil}]
+        page (fn [options] (get (browse-site [{}] artists options) "artists/index.html"))]
+    (is (in-order? (page nil) "Ashton Harris" "Ada Baker" "Émile Ébert" "MTAA"))
+    (testing "a sort name overrides Artwork Archive's last name"
+      (is (in-order? (page {:sort-names {"Lyle Ashton Harris" "Harris"}})
+                     "Ada Baker" "Émile Ébert" "Ashton Harris" "MTAA")))
+    (testing "letters are headings"
+      (is (in-order? (page nil) "<h2>A</h2>" "<h2>B</h2>" "<h2>E</h2>" "<h2>M</h2>")))))
+
+(deftest home-page
+  (let [page (get (browse-site [{:images [{:sizes sizes}]} {:title "No picture"}])
+                  "index.html")]
+    (is (re-find #"<template[^>]*>.*/works/1/.*</template>" page))
+    (is (re-find #"<noscript>.*/works/1/.*</noscript>" page))
+    (testing "only works with images are picked"
+      (is (not (str/includes? page "No picture"))))))
+
+(deftest work-page-links-to-filters
+  (let [page (get (browse-site [{:category "Works on Paper" :year 1994}]) "works/1/index.html")]
+    (is (str/includes? page "href=\"/works/?category=works-on-paper\""))
+    (is (str/includes? page "href=\"/works/?decade=1990s\""))))
+
 (deftest artist-years
   (is (= "1970–2020" (pages/years {:birth-year 1970 :death-year 2020})))
   (is (= "died 2020" (pages/years {:death-year 2020})))

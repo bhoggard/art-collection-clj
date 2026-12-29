@@ -1,6 +1,7 @@
 (ns collection.build
   "Writes the site to a folder, replacing whatever was there."
   (:require [babashka.fs :as fs]
+            [clojure.edn :as edn]
             [collection.images :as images]
             [collection.ingest :as ingest]
             [collection.pages :as pages]))
@@ -16,8 +17,12 @@
                           image (:images work)
                           size (:sizes image)]
                       (:file size))
-        files (assoc (pages/site collection)
+        files (assoc (pages/site collection
+                                 {:sort-names (edn/read-string
+                                               (slurp "resources/sort-names.edn"))})
                      "site.css" (slurp "resources/site.css")
+                     "home.js" (slurp "resources/home.js")
+                     "works.js" (slurp "resources/works.js")
                      "_headers" headers)]
     (fs/delete-tree dir)
     (doseq [[path text] files

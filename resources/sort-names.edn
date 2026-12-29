@@ -1,0 +1,24 @@
+;; Where to file artists in alphabetical lists, by full name.
+;;
+;; Artwork Archive took everything after the first word as the last name, so
+;; middle names and initials ended up in it. Artists not listed here are filed
+;; under the last name in Artwork Archive.
+{"Andrew Jeffrey Wright" "Wright"
+ "Bruce High Quality Foundation" "Bruce High Quality Foundation"
+ "Cary S. Leibowitz" "Leibowitz"
+ "Chad (Mo) Moore" "Moore"
+ "Dale Edwin Wittig" "Wittig"
+ "David Scott Morgan" "Morgan"
+ "Emily Noelle Lambert" "Lambert"
+ "J. T. Kirkland" "Kirkland"
+ "Jonathan S. Berger" "Berger"
+ "Joseph T. Keiley" "Keiley"
+ "Kevin Andrew Curran" "Curran"
+ "Leo Viktor Wolfert" "Wolfert"
+ "Lyle Ashton Harris" "Harris"
+ "Michael J. Dvorkin" "Dvorkin"
+ "Quay Quinn Wolf" "Wolf"
+ "Ryan Sarah Murphy" "Murphy"
+ "Type A" "Type A"
+ "Wister David Lamb III" "Lamb"
+ "unknown and James Wagner" "unknown"}

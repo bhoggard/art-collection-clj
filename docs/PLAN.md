@@ -134,7 +134,7 @@ unique. The build fails if two ever produce the same slug.
       pages.clj             Hiccup page functions
       build.clj             writes public/
       check.clj             privacy and link checks on public/
-    resources/              site.css, works.js, home.js
+    resources/              site.css, works.js, home.js, sort-names.edn
     test/                   clojure.test, invented fixture data only
     cache/                  downloaded and resized images, git-ignored
     public/                 build output, git-ignored
@@ -193,13 +193,14 @@ This proves the whole pipeline before any design work.
 
 ### 4. Browse and search
 
-- [ ] `/works/` lists all works in the HTML, so it works without JavaScript.
-- [ ] `works.js` filters by text (title, artist, medium), category and decade, with
+- [x] `/works/` lists all works in the HTML, so it works without JavaScript.
+- [x] `works.js` filters by text (title, artist, medium), category and decade, with
       counts and an "undated" option.
-- [ ] Filters live in the query string, so views can be shared and Back works.
-- [ ] Ignore accents and case when matching.
-- [ ] Home page picks random works on each load.
-- [ ] `/artists/` lists artists alphabetically by last name.
+- [x] Filters live in the query string, so views can be shared and Back works.
+- [x] Ignore accents and case when matching.
+- [x] Home page picks random works on each load.
+- [x] `/artists/` lists artists alphabetically by last name, corrected
+      by `resources/sort-names.edn` where Artwork Archive has it wrong.
 
 **Done when** you can filter to 1990s photography, open a work, press Back and
 find the filters still set.
@@ -209,7 +210,7 @@ find the filters still set.
 - [ ] Image-first, plenty of white space, restrained type.
 - [ ] Check phones, keyboard use, contrast, very long titles, very wide and very
       tall images, and works with no image.
-- [ ] Alt text from title and artist, page titles, and social sharing images.
+- [ ] Social sharing images and a favicon.
 
 ### 6. Launch
 

@@ -4,6 +4,8 @@ body {
   margin: 0 auto;
   padding: 1rem;
   font: 1rem/1.5 system-ui, sans-serif;
+  /* Some titles are one very long word. */
+  overflow-wrap: anywhere;
 }
 header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; }
 figure { margin: 1.5rem 0; }
@@ -16,3 +18,29 @@ img {
 }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
 dd { margin: 0; }
+[hidden] { display: none !important; }
+
+form { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1rem; }
+input, select { font: inherit; max-width: 100%; }
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 2rem 1.5rem;
+  margin: 1.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+.grid > li > * { display: block; }
+/* Show the whole work, uncropped, in boxes of equal height. */
+.grid img, .no-image { width: 100%; height: 12rem; margin-bottom: 0.5rem; }
+.grid img { object-fit: scale-down; object-position: left bottom; }
+.no-image { display: grid; place-items: center; background: #eee; color: #555; }
+
+/* The home page shows 12 works, so 4, 3 or 2 columns always fill every row. */
+.home { grid-template-columns: repeat(2, 1fr); }
+.home img { height: 16rem; }
+@media (min-width: 36rem) { .home { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 52rem) { .home { grid-template-columns: repeat(4, 1fr); } }
+
+.artists { columns: 14rem; padding: 0; list-style: none; }

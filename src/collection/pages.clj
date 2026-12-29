@@ -1,16 +1,22 @@
 (ns collection.pages
   "Every page of the site, as a map from file path to HTML."
   (:require [clojure.string :as str]
+            [collection.ingest :as ingest]
             [collection.textile :as textile]
             [hiccup2.core :as h])
   (:import (java.text Normalizer Normalizer$Form)))
 
 (def site-name "Hoggard Wagner Collection")
 
-(defn slug [s]
+(defn- plain
+  "Lower case, without accents."
+  [s]
   (-> (Normalizer/normalize s Normalizer$Form/NFD)
       (str/replace #"\p{M}+" "")
-      str/lower-case
+      str/lower-case))
+
+(defn slug [s]
+  (-> (plain s)
       (str/replace #"[^a-z0-9]+" "-")
       (str/replace #"^-|-$" "")))
 
@@ -42,9 +48,36 @@
   (interpose ", " (for [artist artists]
                     [:a {:href (artist-url artist)} (:name artist)])))
 
-(defn- work-item [work]
-  [:li [:a {:href (work-url work)} (:title work)]
-   (when (:year work) (str ", " (:year work)))])
+(defn- decade-slug [work]
+  (if-let [decade (ingest/decade work)] (str decade "s") "undated"))
+
+(defn- search-text
+  "What the search box looks through. Must match normalize in works.js."
+  [{:keys [title medium]} artists]
+  (-> (str/join " " (concat [title] (map :name artists) [medium]))
+      plain
+      (str/replace #"['’]" "")
+      (str/replace #"[^\p{L}\p{N}]+" " ")
+      str/trim))
+
+(defn- thumbnail [{:keys [images]}]
+  (if-let [{:keys [file width height]} (first (:sizes (first images)))]
+    ;; The title is next to it, so the image needs no description.
+    [:img {:src (str "/images/" file) :width width :height height
+           :alt "" :loading "lazy"}]
+    [:span {:class "no-image"} "No image"]))
+
+(defn- card
+  "One work in a grid. Artists are left out on their own pages."
+  ([work] (card work nil {}))
+  ([work artists attributes]
+   [:li attributes
+    [:a {:href (work-url work)} (thumbnail work) [:cite (:title work)]]
+    (when artists [:span (artist-links artists)])
+    (when (:year work) [:span (:year work)])]))
+
+(defn- grid [attributes cards]
+  (into [:ul (update attributes :class #(str/join " " (remove nil? ["grid" %])))] cards))
 
 (defn- facts
   "A definition list of label and value pairs, leaving out empty values."
@@ -71,7 +104,8 @@
      (when caption [:figcaption caption])]))
 
 (defn- work-page [{:keys [title medium dimensions year edition signed? category
-                          description provenance images]}
+                          description provenance images]
+                   :as work}
                   artists]
   (let [by (str title " by " (str/join ", " (map :name artists)))]
     (layout
@@ -82,10 +116,12 @@
      (map #(image %1 by %2)
           (filter :sizes images)
           (cons true (repeat false)))
-     (facts "Year" year
+     (facts "Year" (when year
+                    [:a {:href (str "/works/?decade=" (decade-slug work))} year])
             "Medium" medium
             "Dimensions" dimensions
-            "Category" category
+            "Category" (when category
+                        [:a {:href (str "/works/?category=" (slug category))} category])
             "Edition" edition
             "Signed" (when signed? "Yes"))
      (when description
@@ -102,12 +138,71 @@
    (when website [:p [:a {:href website} "Website"]])
    (when bio [:div (textile/->hiccup bio)])
    [:h2 "Works"]
-   (into [:ul] (map work-item) works)))
+   (grid {} (map card works))))
 
 (defn- sort-key [s] (slug (or s "")))
 
-(defn- artist-sort-key [{:keys [first-name last-name]}]
-  (mapv sort-key [(or last-name first-name) first-name]))
+(defn- artist-sort-key [sort-names {:keys [name first-name last-name]}]
+  (mapv sort-key [(or (get sort-names name) last-name first-name name) first-name]))
+
+(defn- select [name label options]
+  [:label label " "
+   (into [:select {:name name} [:option {:value ""} "All"]]
+         (for [[value text] options] [:option {:value value} text]))])
+
+(defn- works-page [works artists-of]
+  (layout
+   "Works"
+   [:h1 "Works"]
+   ;; Filtering needs the script, which shows this form.
+   [:form {:id "filters" :hidden true}
+    [:label "Search " [:input {:type "search" :name "q" :autocomplete "off"}]]
+    (select "category" "Category"
+            (for [category (sort (distinct (keep :category works)))]
+              [(slug category) category]))
+    (select "decade" "Decade"
+            (concat (for [decade (sort (distinct (keep ingest/decade works)))]
+                      [(str decade "s") (str decade "s")])
+                    (when (some (comp nil? :year) works)
+                      [["undated" "Undated"]])))
+    [:span {:id "status" :role "status"}]
+    [:a {:id "clear" :href "/works/" :hidden true} "Clear"]]
+   (grid {:id "works"}
+         (for [work works
+               :let [artists (artists-of work)]]
+           (card work artists
+                 {:data-search (search-text work artists)
+                  :data-category (some-> (:category work) slug)
+                  :data-decade (decade-slug work)})))
+   [:script {:src "/works.js"}]))
+
+(defn- home-page
+  "The script picks random works from the template before the page is drawn.
+  Without JavaScript, visitors get the same evenly spread selection each time."
+  [works artists-of]
+  (let [cards (for [work works :when (:sizes (first (:images work)))]
+                (card work (artists-of work) {}))
+        fixed (take 12 (take-nth (max 1 (quot (count cards) 12)) cards))]
+    (layout
+     nil
+     [:h1 site-name]
+     (grid {:id "selection" :class "home"} nil)
+     (into [:template {:id "all-works"}] cards)
+     [:noscript (grid {:class "home"} fixed)]
+     [:script {:src "/home.js"}]
+     [:p [:a {:href "/works/"} (str "See all " (count works) " works")]])))
+
+(defn- artists-page [artists sort-key-of]
+  (let [letter #(str/upper-case (subs (first (sort-key-of %)) 0 1))]
+    (layout
+     "Artists"
+     [:h1 "Artists"]
+     (for [same-letter (partition-by letter artists)]
+       [:section
+        [:h2 (letter (first same-letter))]
+        (into [:ul {:class "artists"}]
+              (for [artist same-letter]
+                [:li [:a {:href (artist-url artist)} (:name artist)]]))]))))
 
 (defn- check-slugs [artists]
   (doseq [[slug same] (group-by (comp slug :name) artists)
@@ -117,32 +212,35 @@
                          (str/join ", " (map :id same)))
                     {:slug slug :ids (map :id same)}))))
 
-(defn site [{:keys [works artists]}]
+(defn site
+  "`sort-names` maps artists' full names to the names to file them under, where
+  Artwork Archive's last name is wrong."
+  [{:keys [works artists]} & [{:keys [sort-names]}]]
   (check-slugs artists)
   (let [artist-by-id (into {} (map (juxt :id identity)) artists)
         artists-of (fn [work] (map artist-by-id (:artist-ids work)))
-        works (sort-by (juxt (comp sort-key :title) :id) works)
+        sort-key-of (partial artist-sort-key sort-names)
+        artists (sort-by sort-key-of artists)
+        ;; By artist, then oldest first, with undated works last.
+        works (sort-by (juxt (comp sort-key-of first artists-of)
+                             #(or (:year %) 9999)
+                             (comp sort-key :title)
+                             :id)
+                       works)
         works-by-artist (reduce (fn [m work]
                                   (reduce #(update %1 %2 (fnil conj []) work)
                                           m (:artist-ids work)))
                                 {} works)]
     (into
      {"index.html"
-      (layout nil [:h1 site-name]
-              [:p (str (count works) " works by " (count artists) " artists.")])
+      (home-page works artists-of)
       "404.html"
       (layout "Page not found" [:h1 "Page not found"]
               [:p [:a {:href "/works/"} "See all works"]])
       "works/index.html"
-      (layout "Works" [:h1 "Works"]
-              (into [:ul]
-                    (for [work works]
-                      (conj (work-item work) " by " (artist-links (artists-of work))))))
+      (works-page works artists-of)
       "artists/index.html"
-      (layout "Artists" [:h1 "Artists"]
-              (into [:ul]
-                    (for [artist (sort-by artist-sort-key artists)]
-                      [:li [:a {:href (artist-url artist)} (:name artist)]])))}
+      (artists-page artists sort-key-of)}
      (concat
       (for [work works]
         [(str (subs (work-url work) 1) "index.html")
