@@ -49,13 +49,14 @@
   (is (= {:id 1 :title "Blue Study" :artist-ids [10]
           :category "Print" :medium "etching" :dimensions "8 x 10 inches"
           :year 1998 :description "Seen in \"a show\":<http://example.com>"
-          :provenance "Example Gallery" :edition "2 of 5" :signed? true
+          :provenance "Example Gallery" :acquired 2003 :edition "2 of 5" :signed? true
           :images [{:url "https://example.com/1.jpg" :caption "Front"}
                    {:url "https://example.com/2.jpg" :caption nil}]}
          (work {"Category" "Print" "Medium" " etching " "Height" "8.0" "Width" "10.0"
                 "Creation Date" "1998-04"
                 "Description" "Seen in \"a show\":<http://example.com>"
                 "Provenance Notes" "Example Gallery"
+                "Purchase Date" "2003-06-01"
                 "Edition" "yes" "Edition Info" "2 of 5" "Signed" "true"
                 "Primary Image Url" "https://example.com/1.jpg"
                 "Primary Image Caption" "Front"
@@ -63,7 +64,7 @@
 
 (deftest missing-optional-fields
   (is (= {:id 1 :title "Blue Study" :artist-ids [10] :category nil :medium nil
-          :dimensions nil :year nil :description nil :provenance nil
+          :dimensions nil :year nil :description nil :provenance nil :acquired nil
           :edition nil :signed? false :images []}
          (work {}))))
 

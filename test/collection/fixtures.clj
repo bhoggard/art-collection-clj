@@ -6,7 +6,7 @@
    "Medium"
    "Height" "Width" "Depth" "Dimension Field Override" "Price" "Creation Date"
    "Description" "Notes" "Signed" "Current Location Name" "Provenance Notes"
-   "Edition" "Edition Info" "Purchase Price" "Seller Contact Name"
+   "Edition" "Edition Info" "Purchase Date" "Purchase Price" "Seller Contact Name"
    "Primary Image Url" "Primary Image Caption"
    "Additional Image 1 URL" "Additional Image 1 Caption"
    "Additional Image 2 URL" "Additional Image 2 Caption"

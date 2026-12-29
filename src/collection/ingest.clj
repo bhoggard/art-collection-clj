@@ -15,7 +15,7 @@
   ["Piece Id" "Name" "Artist Id(s)" "Category" "Subcategory" "Medium"
    "Height" "Width" "Depth"
    "Dimension Field Override" "Creation Date" "Description" "Signed"
-   "Provenance Notes" "Edition Info" "Primary Image Url" "Primary Image Caption"
+   "Provenance Notes" "Purchase Date" "Edition Info" "Primary Image Url" "Primary Image Caption"
    "Public"])
 
 (def image-columns
@@ -130,6 +130,8 @@
    :year (parse-year (row "Creation Date"))
    :description (clean (row "Description"))
    :provenance (clean (row "Provenance Notes"))
+   ;; Only the year is known for most works, which are dated 1 June.
+   :acquired (parse-year (row "Purchase Date"))
    :edition (clean (row "Edition Info"))
    :signed? (yes? (row "Signed"))
    :images (images row)})

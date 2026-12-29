@@ -77,7 +77,7 @@ What follows from that:
 
 Pieces: `Piece Id`, `Name`, `Artist Id(s)`, `Category`, `Subcategory`, `Medium`, `Height`, `Width`,
 `Depth`, `Dimension Field Override`, `Creation Date`, `Description`, `Signed`,
-`Provenance Notes`, `Edition Info`, image URLs and captions, `Public`.
+`Provenance Notes`, `Purchase Date` (year only), `Edition Info`, image URLs and captions, `Public`.
 
 Contacts: `Contact Id`, `First Name`, `Last Name`, `Birth Date`, `Death Date`,
 `Nationality`, `Website`, `Instagram URL`, `Bio`. Only the year is kept from birth and death

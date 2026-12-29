@@ -254,6 +254,15 @@
       (is (nil? (link (get pages "artists/ada-abel/index.html") "prev")))
       (is (nil? (link (get pages "works/1/index.html") "next"))))))
 
+(deftest acquisition-year
+  (let [pages (browse-site [{:provenance "Example Gallery" :acquired 2003}
+                            {:acquired 2004}
+                            {:provenance "Gift"}])
+        page #(get pages (str "works/" % "/index.html"))]
+    (is (re-find #"Provenance</h2>.*Example Gallery.*Acquired 2003" (page 1)))
+    (is (re-find #"Provenance</h2>.*Acquired 2004" (page 2)))
+    (is (not (str/includes? (page 3) "Acquired")))))
+
 (deftest artist-years
   (is (= "1970–2020" (pages/years {:birth-year 1970 :death-year 2020})))
   (is (= "died 2020" (pages/years {:death-year 2020})))

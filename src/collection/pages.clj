@@ -167,7 +167,7 @@
 (defn- work-page
   "The text follows the order of a gallery wall label."
   [{:keys [title medium dimensions year edition signed? category description
-           provenance images]
+           provenance acquired images]
     :as work}
    artists
    exhibitions
@@ -199,8 +199,11 @@
        (when (seq lines) (into [:ul] (map (fn [line] [:li line])) lines))
        (when description
          [:div {:class "description"} (textile/->hiccup description)])
-       (when provenance
-         [:section [:h2 "Provenance"] [:div (textile/->hiccup provenance)]])
+       (when (or provenance acquired)
+         [:section
+          [:h2 "Provenance"]
+          (when provenance [:div (textile/->hiccup provenance)])
+          (when acquired [:p (str "Acquired " acquired)])])
        (when (seq exhibitions)
          [:section
           [:h2 "Exhibitions"]
