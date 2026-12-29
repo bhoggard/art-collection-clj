@@ -44,9 +44,8 @@
     for (const field of fields) {
       const others = cards.filter((card) => matches(card, words, { ...filters, [field]: '' }))
       for (const option of form.elements[field].options) {
-        const count = option.value
-          ? others.filter((card) => card[field] === option.value).length
-          : others.length
+        if (!option.value) continue
+        const count = others.filter((card) => card[field] === option.value).length
         option.dataset.label ??= option.textContent
         option.textContent = `${option.dataset.label} (${count})`
         option.disabled = count === 0 && !option.selected

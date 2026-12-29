@@ -233,10 +233,9 @@
 (defn- artist-sort-key [sort-names {:keys [name first-name last-name]}]
   (mapv sort-key [(or (get sort-names name) last-name first-name name) first-name]))
 
-(defn- select [name label options]
-  [:label label " "
-   (into [:select {:name name} [:option {:value ""} "All"]]
-         (for [[value text] options] [:option {:value value} text]))])
+(defn- select [name label all options]
+  (into [:select {:name name :aria-label label} [:option {:value ""} all]]
+        (for [[value text] options] [:option {:value value} text])))
 
 (defn- works-page [works artists-of]
   (layout
@@ -247,16 +246,17 @@
     [:input {:type "search" :name "q" :autocomplete "off"
              :placeholder "Search by title, artist or medium"
              :aria-label "Search by title, artist or medium"}]
-    (select "category" "Category"
+    (select "category" "Category" "All categories"
             (for [category (sort (distinct (keep :category works)))]
               [(slug category) category]))
-    (select "decade" "Decade"
+    (select "decade" "Decade" "All decades"
             (concat (for [decade (sort (distinct (keep ingest/decade works)))]
                       [(str decade "s") (str decade "s")])
                     (when (some (comp nil? :year) works)
                       [["undated" "Undated"]])))
-    [:span {:id "status" :role "status"}]
-    [:a {:id "clear" :href "/works/" :hidden true} "Clear"]]
+    [:p
+     [:span {:id "status" :role "status"}]
+     [:a {:id "clear" :href "/works/" :hidden true} "Clear"]]]
    (grid {:id "works"}
          (for [work works
                :let [artists (artists-of work)]]

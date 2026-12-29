@@ -105,7 +105,10 @@
     (testing "every category and decade is offered"
       (doseq [s ["<option value=\"film-video-new-media\">Film, Video &amp; New Media</option>"
                  "<option value=\"1990s\">1990s</option>"
-                 "<option value=\"undated\">Undated</option>"]]
+                 "<option value=\"undated\">Undated</option>"
+                 "<option value=\"\">All categories</option>"
+                 "<option value=\"\">All decades</option>"
+                 "aria-label=\"Category\""]]
         (is (str/includes? page s) s)))
     (testing "filters stay hidden until the script runs"
       (is (re-find #"<form[^>]* hidden" page)))))

@@ -98,22 +98,78 @@ img {
 .few { --tallest: 80vh; }
 @media (min-width: 40rem) { .few { --columns: 2; } }
 
-/* Works: search and filters */
+/* Works: search and filters. All three controls look alike: text on a rule, grey
+   until something is chosen. */
 
-form { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; margin: 1.5rem 0 3rem; }
-input, select { font: inherit; color: inherit; background: #fff; border-radius: 0; }
-input[type="search"] {
-  flex: 1 0 100%;
+form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem clamp(1rem, 3vw, 2.5rem);
+  margin: 1.5rem 0 3rem;
+}
+input[type="search"], form p { grid-column: 1 / -1; }
+form p { display: flex; gap: 1.5rem; color: var(--quiet); }
+form p a { color: #000; }
+@media (min-width: 56rem) {
+  form { grid-template-columns: 2fr 1fr 1fr; }
+  input[type="search"] { grid-column: auto; }
+}
+
+input[type="search"], select {
+  width: 100%;
   min-width: 0;
-  padding: 0.75rem 0;
+  height: 3rem;
+  margin: 0;
+  padding: 0;
   border: 0;
   border-bottom: 1px solid #000;
+  border-radius: 0;
+  background: none;
+  color: #000;
+  font: inherit;
   font-size: 1.125rem;
   appearance: none;
 }
 input[type="search"]::placeholder { color: var(--quiet); opacity: 1; }
-select { max-width: 100%; padding: 0.4rem 0.5rem; border: 1px solid var(--line); }
-#status { margin-left: auto; color: var(--quiet); }
+select {
+  padding-right: 1.5rem;
+  line-height: calc(3rem - 1px);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath fill='none' stroke='%23000' stroke-width='1.25' d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E") no-repeat right center / 0.75rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+select:has(option[value=""]:checked) { color: var(--quiet); }
+select:hover { border-color: var(--blue); }
+
+/* On larger screens, browsers that allow it also get a styled list. Phones and
+   other browsers show their own. */
+@supports (appearance: base-select) {
+  @media (min-width: 56rem) {
+    select, select::picker(select) { appearance: base-select; }
+    /* Long names stop before the arrow. */
+    select { display: block; overflow: clip; overflow-clip-margin: content-box; }
+    select::picker-icon { display: none; }
+    select::picker(select) {
+      width: max-content;
+      min-width: anchor-size(width);
+      max-width: calc(100vw - 2rem);
+      padding: 0.5rem 0;
+      border: 1px solid #000;
+      border-top: 0;
+      border-radius: 0;
+      background: #fff;
+      color: #000;
+      font-size: 1rem;
+    }
+    option { min-height: 0; padding: 0.4rem 1rem; line-height: 1.4; }
+    option::checkmark { display: none; }
+    option:checked { font-weight: 600; }
+    option:hover, option:focus-visible { outline: 0; background: #f3f3f3; color: var(--blue); }
+    option:disabled { background: none; color: #767676; }
+  }
+}
 
 /* Previous and next */
 
