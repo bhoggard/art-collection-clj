@@ -9,7 +9,8 @@
 (def headers
   ;; Remove X-Robots-Tag at launch, so search engines can list the site.
   (str "/*\n  X-Robots-Tag: noindex\n  X-Content-Type-Options: nosniff\n\n"
-       "/images/*\n  Cache-Control: public, max-age=604800\n"))
+       "/images/*\n  Cache-Control: public, max-age=604800\n\n"
+       "/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n"))
 
 (defn run [dir]
   (let [collection (images/attach (ingest/load-collection) (images/load-index))
@@ -18,17 +19,20 @@
                           size (:sizes image)]
                       (:file size))
         files (assoc (pages/site collection
-                                 {:sort-names (edn/read-string
+                                 {:about (slurp "content/about.md")
+                                  :sort-names (edn/read-string
                                                (slurp "resources/sort-names.edn"))})
                      "site.css" (slurp "resources/site.css")
                      "home.js" (slurp "resources/home.js")
                      "works.js" (slurp "resources/works.js")
+                     "favicon.svg" (slurp "resources/favicon.svg")
                      "_headers" headers)]
     (fs/delete-tree dir)
     (doseq [[path text] files
             :let [file (fs/file dir path)]]
       (fs/create-dirs (fs/parent file))
       (spit file text))
+    (fs/copy-tree "resources/fonts" (fs/path dir "fonts"))
     (fs/create-dirs (fs/path dir "images"))
     (doseq [file image-files]
       (fs/copy (fs/path images/web-dir file) (fs/path dir "images" file)))

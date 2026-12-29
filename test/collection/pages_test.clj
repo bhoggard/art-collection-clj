@@ -15,7 +15,7 @@
   (is (= "o-brien" (pages/slug " O'Brien "))))
 
 (deftest every-page
-  (is (= #{"index.html" "404.html" "works/index.html" "artists/index.html"
+  (is (= #{"index.html" "404.html" "works/index.html" "artists/index.html" "about/index.html"
            "works/1/index.html" "works/2/index.html"
            "artists/ada-example/index.html"}
          (set (keys (site [{} {"Piece Id" "2"}] [{}]))))))
@@ -30,7 +30,7 @@
                         [{}])
                   "works/1/index.html")]
     (is (str/starts-with? page "<!DOCTYPE html>"))
-    (doseq [s ["<h1>Blue &lt;Study&gt;</h1>" "etching" "1998" "2 of 5" "Signed"
+    (doseq [s ["<h1><cite>Blue &lt;Study&gt;</cite>, 1998</h1>" "etching" "Edition: 2 of 5" "Signed"
                "<a href=\"http://example.com\">a show</a>" "Example Gallery"
                "href=\"/artists/ada-example/\""]]
       (is (str/includes? page s)))
@@ -59,7 +59,9 @@
 (deftest sparse-work-page
   (let [page (get (site [{}] [{}]) "works/1/index.html")]
     (is (not (str/includes? page "<img")))
-    (is (not (str/includes? page "<dt>")))
+    (is (str/includes? page "<h1><cite>Blue Study</cite></h1>"))
+    (is (not (str/includes? page "Edition")))
+    (is (not (str/includes? page "/works/?")))
     (is (not (str/includes? page "Provenance")))))
 
 (deftest artist-page
@@ -107,6 +109,25 @@
         (is (str/includes? page s) s)))
     (testing "filters stay hidden until the script runs"
       (is (re-find #"<form[^>]* hidden" page)))))
+
+(deftest thumbnails
+  (let [page (get (browse-site [{:images [{:sizes (conj sizes {:file "7-1920.webp" :width 1920
+                                                              :height 1280})}]}])
+                  "works/index.html")]
+    (is (str/includes? page "srcset=\"/images/7-480.webp 480w, /images/7-900.webp 900w\"")
+        "the largest size is too big for a grid")
+    (testing "the original's size is known, so small images are never enlarged"
+      (is (str/includes? page "--w:1920;--h:1280")))
+    (testing "the picture repeats the title's link, so it is skipped by keyboards"
+      (is (re-find #"<a [^>]*aria-hidden=\"true\"[^>]*><img" page)))))
+
+(deftest site-title
+  (let [pages (browse-site [{}])]
+    (is (str/includes? (get pages "index.html") "<h1 class=\"site-title\">"))
+    (is (str/includes? (get pages "works/index.html") "<p class=\"site-title\">"))
+    (testing "the current section is marked"
+      (is (re-find #"<a [^>]*aria-current=\"page\"[^>]*>Works</a>"
+                   (get pages "works/index.html"))))))
 
 (deftest undated-is-only-offered-when-needed
   (is (not (str/includes? (get (browse-site [{:year 1994}]) "works/index.html")
@@ -160,6 +181,19 @@
   (let [page (get (browse-site [{:category "Works on Paper" :year 1994}]) "works/1/index.html")]
     (is (str/includes? page "href=\"/works/?category=works-on-paper\""))
     (is (str/includes? page "href=\"/works/?decade=1990s\""))))
+
+(deftest about-page
+  (let [about #(get (browse-site [{}] nil {:about %}) "about/index.html")
+        page (about "# About us\n\nWe *like* [art](https://example.com) & <3.\n\n- One")]
+    (doseq [s ["About us</h1>" "<em>like</em>" "href=\"https://example.com\""
+               "<li>One</li>" "<title>About us |" "aria-current=\"page\""]]
+      (is (str/includes? page s) s))
+    (testing "every page links to it, once it exists"
+      (is (str/includes? (get (browse-site [{}] nil {:about "# About"}) "index.html")
+                         "href=\"/about/\"")))
+    (testing "a missing heading or raw HTML stops the build"
+      (is (thrown-with-msg? Exception #"start with a heading" (about "Hello")))
+      (is (thrown-with-msg? Exception #"HTML" (about "# A\n\n<b>x</b>"))))))
 
 (deftest artist-years
   (is (= "1970–2020" (pages/years {:birth-year 1970 :death-year 2020})))

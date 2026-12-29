@@ -1,7 +1,8 @@
 ;; Where to file artists in alphabetical lists, by full name.
 ;;
 ;; Artwork Archive took everything after the first word as the last name, so
-;; middle names and initials ended up in it. Artists not listed here are filed
+;; middle names and initials ended up in it. Names with de or van are filed
+;; under the part that follows. Artists not listed here are filed
 ;; under the last name in Artwork Archive.
 {"Andrew Jeffrey Wright" "Wright"
  "Bruce High Quality Foundation" "Bruce High Quality Foundation"
@@ -11,8 +12,10 @@
  "David Scott Morgan" "Morgan"
  "Emily Noelle Lambert" "Lambert"
  "J. T. Kirkland" "Kirkland"
+ "Inez van Lamsweerde" "Lamsweerde"
  "Jonathan S. Berger" "Berger"
  "Joseph T. Keiley" "Keiley"
+ "Jules de Balincourt" "Balincourt"
  "Kevin Andrew Curran" "Curran"
  "Leo Viktor Wolfert" "Wolfert"
  "Lyle Ashton Harris" "Harris"

@@ -54,6 +54,7 @@
   (is (caught? #"broken link /works/9/" "<a href=\"/works/9/\">x</a>"))
   (is (caught? #"broken link /x.png" "<img src=\"/x.png\">"))
   (is (caught? #"unsafe link" "<a href=\"javascript:alert(1)\">x</a>"))
+  (is (not (caught? #"unsafe link" "<a href=\"mailto:hello@example.org\">x</a>")))
   (testing "queries and fragments are ignored"
     (is (not (caught? #"broken" "<a href=\"/works/1/?a=b#c\">x</a>")))))
 

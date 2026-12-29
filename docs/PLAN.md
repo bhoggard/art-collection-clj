@@ -134,7 +134,8 @@ unique. The build fails if two ever produce the same slug.
       pages.clj             Hiccup page functions
       build.clj             writes public/
       check.clj             privacy and link checks on public/
-    resources/              site.css, works.js, home.js, sort-names.edn
+    content/                about.md, the text of the About page
+    resources/              site.css, scripts, fonts, favicon, sort-names.edn
     test/                   clojure.test, invented fixture data only
     cache/                  downloaded and resized images, git-ignored
     public/                 build output, git-ignored
@@ -207,19 +208,25 @@ find the filters still set.
 
 ### 5. Design
 
-- [ ] Image-first, plenty of white space, restrained type.
-- [ ] Check phones, keyboard use, contrast, very long titles, very wide and very
+- [x] White page, whole images on a wide grid of 4, 3 or 2 columns, and the blue
+      of the first hoggardwagner.org (`#0829db`) for the site title.
+- [x] Never enlarge an image past its own size.
+- [x] Artwork pages follow the order of a gallery wall label.
+- [x] Libre Franklin, served from the site, since titles need a true italic.
+- [x] Check phones, keyboard use, contrast, very long titles, very wide and very
       tall images, and works with no image.
-- [ ] Social sharing images and a favicon.
+- [ ] Barry's review.
 
 ### 6. Launch
 
 - [ ] Fresh export from Artwork Archive. Compare its public count with
       the live profile.
-- [ ] Read through all provenance notes and descriptions once. One public
-      description appears to mention a price.
-- [ ] About page, copyright notice, 404 page, sitemap; remove `noindex`.
-- [ ] Redirects from the current site, then connect the domain.
+- [ ] Social sharing images, which need the final address.
+- [x] About page with copyright notice, from `content/about.md`.
+- [ ] Final text and contact email for the About page.
+- [ ] Sitemap; remove `noindex`.
+- [ ] Redirects from the current site, then connect the domain. Its DNS is already
+      on Cloudflare; leave the MX records for its email alone.
 
 **Updating afterwards:** export both CSVs, replace the files, run `bb deploy`.
 
@@ -231,8 +238,9 @@ Decided 2026-12-28:
    form or mailing list. The About page gets an email link instead.
 2. **Old artwork links** (`/Detail/objects/{id}`) all redirect to `/works/`,
    because the export has no matching IDs.
-3. **Provenance naming private people is published**, after the phase 6
-   read-through.
+3. **All provenance is published**, including notes naming private people. It is
+   already public on hoggardwagner.org and Artwork Archive (confirmed
+   2026-12-29).
 
 ## Not in v1
 

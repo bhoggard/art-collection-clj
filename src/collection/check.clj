@@ -69,7 +69,7 @@
               file (cond-> (subs path (min 1 (count path)))
                      (str/ends-with? path "/") (str "index.html"))]
         :let [problem (cond
-                        (re-find #"^https?://" url) nil
+                        (re-find #"^(?:https?://|mailto:)" url) nil
                         (not (str/starts-with? url "/")) (str "unsafe link " url)
                         (not (contains? files file)) (str "broken link " path))]
         :when problem]

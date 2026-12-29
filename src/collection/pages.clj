@@ -3,7 +3,8 @@
   (:require [clojure.string :as str]
             [collection.ingest :as ingest]
             [collection.textile :as textile]
-            [hiccup2.core :as h])
+            [hiccup2.core :as h]
+            [nextjournal.markdown :as markdown])
   (:import (java.text Normalizer Normalizer$Form)))
 
 (def site-name "Hoggard Wagner Collection")
@@ -29,7 +30,17 @@
     birth-year (str "born " birth-year)
     death-year (str "died " death-year)))
 
-(defn- layout [title & body]
+(def ^:private fonts
+  ["/fonts/libre-franklin-latin-wght-normal.woff2"
+   "/fonts/libre-franklin-latin-wght-italic.woff2"])
+
+(defn- nav-link [url text section]
+  [:a (cond-> {:href url} (= text section) (assoc :aria-current "page")) text])
+
+(defn- layout
+  "A whole page. `title` is nil on the home page, where the site's name is the
+  heading. `section` is the navigation link to mark as current."
+  [{:keys [title section]} & body]
   (str "<!DOCTYPE html>\n"
        (h/html {:mode :html}
          [:html {:lang "en"}
@@ -37,11 +48,18 @@
            [:meta {:charset "utf-8"}]
            [:meta {:name "viewport" :content "width=device-width, initial-scale=1"}]
            [:title (if title (str title " | " site-name) site-name)]
+           [:link {:rel "icon" :href "/favicon.svg" :type "image/svg+xml"}]
+           (for [font fonts]
+             [:link {:rel "preload" :href font :as "font" :type "font/woff2"
+                     :crossorigin "anonymous"}])
            [:link {:rel "stylesheet" :href "/site.css"}]]
           [:body
            [:header
-            [:a {:href "/"} site-name]
-            [:nav [:a {:href "/works/"} "Works"] " " [:a {:href "/artists/"} "Artists"]]]
+            [(if title :p :h1) {:class "site-title"} [:a {:href "/"} site-name]]
+            [:nav
+             (nav-link "/works/" "Works" section)
+             (nav-link "/artists/" "Artists" section)
+             (nav-link "/about/" "About" section)]]
            (into [:main] body)]])))
 
 (defn- artist-links [artists]
@@ -60,85 +78,112 @@
       (str/replace #"[^\p{L}\p{N}]+" " ")
       str/trim))
 
+(defn- size-style
+  "Passes an image's size to the stylesheet, which uses it to avoid enlarging
+  the image and to keep the page from jumping as it loads."
+  [{:keys [width height]}]
+  (str "--w:" width ";--h:" height))
+
+(defn- srcset [sizes]
+  (str/join ", " (map #(str "/images/" (:file %) " " (:width %) "w") sizes)))
+
 (defn- thumbnail [{:keys [images]}]
-  (if-let [{:keys [file width height]} (first (:sizes (first images)))]
-    ;; The title is next to it, so the image needs no description.
-    [:img {:src (str "/images/" file) :width width :height height
-           :alt "" :loading "lazy"}]
+  (if-let [sizes (:sizes (first images))]
+    (let [{:keys [width height] :as largest} (peek sizes)
+          small (or (seq (remove #(< 960 (max (:width %) (:height %))) sizes))
+                    (take 1 sizes))]
+      [:img {:src (str "/images/" (:file (first small)))
+             :srcset (srcset small)
+             :sizes (str "min(" width "px, (min-width: 64rem) 24vw, (min-width: 40rem) 32vw, 46vw)")
+             :width width :height height :style (size-style largest)
+             :alt "" :loading "lazy"}])
     [:span {:class "no-image"} "No image"]))
+
+(defn- titled
+  "A work's title in italics, with its year."
+  [{:keys [title year]}]
+  (list [:cite title] (when year (str ", " year))))
 
 (defn- card
   "One work in a grid. Artists are left out on their own pages."
   ([work] (card work nil {}))
   ([work artists attributes]
    [:li attributes
-    [:a {:href (work-url work)} (thumbnail work) [:cite (:title work)]]
-    (when artists [:span (artist-links artists)])
-    (when (:year work) [:span (:year work)])]))
+    ;; The title links to the same page, so keyboards and screen readers can
+    ;; skip this one.
+    [:a {:href (work-url work) :class "picture" :tabindex "-1" :aria-hidden "true"}
+     (thumbnail work)]
+    [:div {:class "caption"}
+     (when artists [:p (artist-links artists)])
+     [:p [:a {:href (work-url work)} (titled work)]]]]))
 
 (defn- grid [attributes cards]
   (into [:ul (update attributes :class #(str/join " " (remove nil? ["grid" %])))] cards))
 
-(defn- facts
-  "A definition list of label and value pairs, leaving out empty values."
-  [& pairs]
-  (let [pairs (filter second (partition 2 pairs))]
-    (when (seq pairs)
-      (into [:dl] (mapcat (fn [[label value]] [[:dt label] [:dd value]])) pairs))))
-
 (defn- image
-  "One image, with sizes for the browser to choose from. The width and height go
-  to the stylesheet too, so the page doesn't jump as images load."
+  "One image, with sizes for the browser to choose from."
   [{:keys [sizes caption]} description first?]
-  (let [url #(str "/images/" (:file %))
-        {:keys [width height] :as largest} (peek sizes)]
+  (let [{:keys [file width height] :as largest} (peek sizes)]
     [:figure
-     [:img (cond-> {:src (url largest)
-                    :srcset (str/join ", " (map #(str (url %) " " (:width %) "w") sizes))
-                    :sizes (str "min(" width "px, 100vw - 2rem, 58rem)")
+     [:img (cond-> {:src (str "/images/" file)
+                    :srcset (srcset sizes)
+                    :sizes (str "min(" width "px, (min-width: 56rem) 66vw, 92vw)")
                     :width width
                     :height height
-                    :style (str "--w:" width ";--h:" height)
+                    :style (size-style largest)
                     :alt (or caption description)}
              (not first?) (assoc :loading "lazy"))]
      (when caption [:figcaption caption])]))
 
-(defn- work-page [{:keys [title medium dimensions year edition signed? category
-                          description provenance images]
-                   :as work}
-                  artists]
-  (let [by (str title " by " (str/join ", " (map :name artists)))]
+(defn- work-page
+  "The text follows the order of a gallery wall label."
+  [{:keys [title medium dimensions year edition signed? category description
+           provenance images]
+    :as work}
+   artists]
+  (let [by (str title " by " (str/join ", " (map :name artists)))
+        ;; Images without :sizes still point at the original, so never show those.
+        images (filter :sizes images)
+        lines (remove nil? [medium
+                            dimensions
+                            (when edition (str "Edition: " edition))
+                            (when signed? "Signed")])
+        related (remove nil?
+                        [(when category
+                           [(str "/works/?category=" (slug category)) category])
+                         (when year
+                           [(str "/works/?decade=" (decade-slug work))
+                            (str "The " (decade-slug work))])])]
     (layout
-     by
-     [:h1 title]
-     [:p (artist-links artists)]
-     ;; Images without :sizes still point at the original, so never show those.
-     (map #(image %1 by %2)
-          (filter :sizes images)
-          (cons true (repeat false)))
-     (facts "Year" (when year
-                    [:a {:href (str "/works/?decade=" (decade-slug work))} year])
-            "Medium" medium
-            "Dimensions" dimensions
-            "Category" (when category
-                        [:a {:href (str "/works/?category=" (slug category))} category])
-            "Edition" edition
-            "Signed" (when signed? "Yes"))
-     (when description
-       [:section [:h2 "About this work"] [:div (textile/->hiccup description)]])
-     (when provenance
-       [:section [:h2 "Provenance"] [:div (textile/->hiccup provenance)]]))))
+     {:title by}
+     [:article {:class "work"}
+      [:div {:class "images"}
+       (if (seq images)
+         (map #(image %1 by %2) images (cons true (repeat false)))
+         [:p {:class "no-image"} "No image"])]
+      [:div {:class "label"}
+       [:p {:class "artist"} (artist-links artists)]
+       [:h1 (titled work)]
+       (when (seq lines) (into [:ul] (map (fn [line] [:li line])) lines))
+       (when description
+         [:div {:class "description"} (textile/->hiccup description)])
+       (when provenance
+         [:section [:h2 "Provenance"] [:div (textile/->hiccup provenance)]])
+       (when (seq related)
+         [:section
+          [:h2 "See more"]
+          (into [:ul] (map (fn [[url text]] [:li [:a {:href url} text]])) related)])]])))
 
 (defn- artist-page [{:keys [name nationality website bio] :as artist} works]
   (layout
-   name
+   {:title name}
    [:h1 name]
    (when-let [details (seq (remove nil? [nationality (years artist)]))]
      [:p (str/join ", " details)])
+   (when bio [:div {:class "description"} (textile/->hiccup bio)])
    (when website [:p [:a {:href website} "Website"]])
-   (when bio [:div (textile/->hiccup bio)])
-   [:h2 "Works"]
-   (grid {} (map card works))))
+   ;; Most artists have one work, which would look lost in a grid of four.
+   (grid (if (< (count works) 3) {:class "few"} {}) (map card works))))
 
 (defn- sort-key [s] (slug (or s "")))
 
@@ -152,11 +197,13 @@
 
 (defn- works-page [works artists-of]
   (layout
-   "Works"
+   {:title "Works" :section "Works"}
    [:h1 "Works"]
    ;; Filtering needs the script, which shows this form.
    [:form {:id "filters" :hidden true}
-    [:label "Search " [:input {:type "search" :name "q" :autocomplete "off"}]]
+    [:input {:type "search" :name "q" :autocomplete "off"
+             :placeholder "Search by title, artist or medium"
+             :aria-label "Search by title, artist or medium"}]
     (select "category" "Category"
             (for [category (sort (distinct (keep :category works)))]
               [(slug category) category]))
@@ -188,21 +235,20 @@
         spacing (max 1 (quot (count one-per-artist) 12))
         fixed (map home-card (take 12 (take-nth spacing one-per-artist)))]
     (layout
-     nil
-     [:h1 site-name]
-     (grid {:id "selection" :class "home"} nil)
+     {}
+     (grid {:id "selection"} nil)
      (into [:template {:id "all-works"}] (map home-card) works-with-images)
-     [:noscript (grid {:class "home"} fixed)]
+     [:noscript (grid {} fixed)]
      [:script {:src "/home.js"}]
-     [:p [:a {:href "/works/"} (str "See all " (count works) " works")]])))
+     [:p {:class "more"} [:a {:href "/works/"} (str "See all " (count works) " works")]])))
 
 (defn- artists-page [artists sort-key-of]
   (let [letter #(str/upper-case (subs (first (sort-key-of %)) 0 1))]
     (layout
-     "Artists"
+     {:title "Artists" :section "Artists"}
      [:h1 "Artists"]
      (for [same-letter (partition-by letter artists)]
-       [:section
+       [:section {:class "letter"}
         [:h2 (letter (first same-letter))]
         (into [:ul {:class "artists"}]
               (for [artist same-letter]
@@ -216,10 +262,23 @@
                          (str/join ", " (map :id same)))
                     {:slug slug :ids (map :id same)}))))
 
+(defn- about-page
+  "The About page, from Markdown that starts with its title."
+  [text]
+  (let [[_ title] (or (re-find #"\A\s*# +(.+)" text)
+                      (throw (ex-info "content/about.md must start with a heading, such as # About"
+                                      {})))
+        content (markdown/->hiccup text)]
+    ;; The Markdown library shows a warning in the page itself for these.
+    (when (str/includes? (pr-str content) "No default renderer")
+      (throw (ex-info "content/about.md contains HTML. Only Markdown is supported." {})))
+    (layout {:title (str/trim title) :section "About"}
+            [:div {:class "prose"} content])))
+
 (defn site
   "`sort-names` maps artists' full names to the names to file them under, where
-  Artwork Archive's last name is wrong."
-  [{:keys [works artists]} & [{:keys [sort-names]}]]
+  Artwork Archive's last name is wrong. `about` is the About page's Markdown."
+  [{:keys [works artists]} & [{:keys [sort-names about]}]]
   (check-slugs artists)
   (let [artist-by-id (into {} (map (juxt :id identity)) artists)
         artists-of (fn [work] (map artist-by-id (:artist-ids work)))
@@ -239,8 +298,10 @@
      {"index.html"
       (home-page works artists-of)
       "404.html"
-      (layout "Page not found" [:h1 "Page not found"]
+      (layout {:title "Page not found"} [:h1 "Page not found"]
               [:p [:a {:href "/works/"} "See all works"]])
+      "about/index.html"
+      (about-page (or about "# About"))
       "works/index.html"
       (works-page works artists-of)
       "artists/index.html"

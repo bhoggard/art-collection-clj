@@ -28,4 +28,10 @@ once. To change the sizes or quality, edit `src/collection/images.clj`, delete
 
 Run `wrangler login` once before the first deploy.
 
+## Editing the About page
+
+The page is `content/about.md`, written in Markdown. It must start with a
+`# Heading`, and can't contain HTML. After editing it, run `bb build` to preview
+the change or `bb deploy` to publish it.
+
 See [docs/PLAN.md](docs/PLAN.md) for the plan.
