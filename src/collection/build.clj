@@ -9,8 +9,9 @@
             [collection.redirects :as redirects]))
 
 (def headers
-  ;; Remove X-Robots-Tag at launch, so search engines can list the site.
-  (str "/*\n  X-Robots-Tag: noindex\n  X-Content-Type-Options: nosniff\n\n"
+  ;; Search engines should list the real address, not Cloudflare's copy of it.
+  (str "https://hoggard-wagner-collection.bhoggard.workers.dev/*\n  X-Robots-Tag: noindex\n\n"
+       "/*\n  X-Content-Type-Options: nosniff\n\n"
        "/images/*\n  Cache-Control: public, max-age=604800\n\n"
        "/fonts/*\n  Cache-Control: public, max-age=31536000, immutable\n"))
 

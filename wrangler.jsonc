@@ -2,6 +2,8 @@
   "name": "hoggard-wagner-collection",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
+  // The bare hoggardwagner.org is sent here by a redirect rule in Cloudflare.
+  "routes": [{ "pattern": "www.hoggardwagner.org", "custom_domain": true }],
   "assets": {
     "directory": "./public",
     "not_found_handling": "404-page"

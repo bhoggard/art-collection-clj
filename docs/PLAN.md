@@ -226,15 +226,18 @@ find the filters still set.
       Previews work once the final address does.
 - [x] About page with copyright notice, from `content/about.md`.
 - [x] Contact email on the About page: admin@hoggardwagner.org.
-- [ ] Check that mail to that address arrives.
+- [x] Check that mail to that address arrives.
 - [x] Exhibition pages, from `content/exhibitions/`, linked from their works.
 - [x] Artist dates and websites from the old site, in `content/artists.edn`, plus
       Instagram links and exhibitions on artist pages.
 - [x] Sitemap and `robots.txt`.
 - [x] Redirects from the current site, from `content/old-site.edn`.
-- [ ] Remove `noindex`, then connect the domain: `www`, with the bare
-      hoggardwagner.org redirecting to it (it is broken today). Its DNS is
-      already on Cloudflare; leave the MX records for its email alone.
+- [x] `noindex` only on the `workers.dev` address.
+- [ ] Connect the domain. `wrangler.jsonc` attaches `www` on the next deploy; a
+      redirect rule in Cloudflare sends the bare hoggardwagner.org to it. Leave
+      the MX records for its email alone, and `admin.hoggardwagner.org`.
+      To undo: remove the custom domain from the Worker, and add a proxied A
+      record for `www` to 207.244.121.250 (Opalstack).
 
 **Updating afterwards:** export both CSVs, replace the files, run `bb deploy`.
 
